@@ -44,8 +44,11 @@ class WeatherService(private val fetchWeatherCode: suspend () -> Int = OpenMeteo
         }
     }
 
-    private companion object {
-        val DESCRIPTIONS = mapOf(
+    companion object {
+        /** Whether a WMO weather code means rain, including drizzle and thunderstorms. */
+        fun isRainy(code: Int): Boolean = code in RAINY
+
+        private val DESCRIPTIONS = mapOf(
             51 to "Light drizzle",
             53 to "Moderate drizzle",
             55 to "Dense drizzle",
@@ -63,7 +66,7 @@ class WeatherService(private val fetchWeatherCode: suspend () -> Int = OpenMeteo
             96 to "Thunderstorm with slight hail",
             99 to "Thunderstorm with heavy hail",
         )
-        val RAINY = DESCRIPTIONS.keys
+        private val RAINY = DESCRIPTIONS.keys
     }
 }
 
