@@ -1,4 +1,4 @@
-package org.jetbrains.amper.ktor
+package io.github.qin_guan.homer
 
 import io.ktor.server.application.*
 import io.ktor.server.response.*
