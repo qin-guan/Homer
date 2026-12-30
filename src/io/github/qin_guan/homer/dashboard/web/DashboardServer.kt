@@ -124,11 +124,12 @@ fun Application.dashboard(secret: String, source: DashboardSource) {
 
         sse("/events") {
             if (!authorized(call.request.queryParameters["secret"])) return@sse
+            send(Assets.version, event = "version")
+            // Only now: it sends its first ping at once, from another coroutine.
             heartbeat {
                 period = HEARTBEAT_INTERVAL
                 event = ServerSentEvent("", event = "ping")
             }
-            send(Assets.version, event = "version")
             source.updates(call).collect { send(it, event = "home") }
         }
 
