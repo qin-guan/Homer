@@ -1,0 +1,26 @@
+product: jvm/app
+
+settings:
+  ktor: enabled
+  kotlin:
+    serialization:
+      enabled: true
+  jvm:
+    mainClass: io.github.qin_guan.homer.ApplicationKt
+
+dependencies:
+  - $ktor.server.core
+  - $ktor.server.netty
+  - $ktor.server.htmlBuilder
+  - $ktor.server.sse
+  - ch.qos.logback:logback-classic:1.5.38
+  - io.github.qin-guan:hearth-core:0.1.0
+  - io.opentelemetry:opentelemetry-api:1.54.0
+  - io.opentelemetry:opentelemetry-sdk-extension-autoconfigure:1.54.0
+  - io.opentelemetry:opentelemetry-exporter-otlp:1.54.0: runtime-only
+
+test-dependencies:
+  - $ktor.server.testHost
+  # Needed by the copy of hearth-test in test/io/github/qin_guan/hearth/test.
+  # Replace both with io.github.qin-guan:hearth-test once that is published.
+  - org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0
