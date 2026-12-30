@@ -290,6 +290,7 @@ class WaterHeaterController private constructor(
         heaterOnOverride = true
         try {
             answered { heater.turnOn() }
+            home.waterHeater.updateRunStatus { it.copy(lastTurnedOnAt = started.startedAt) }
         } catch (e: Exception) {
             log.error("Turning on the water heater failed. Rolling back the run.", e)
             clearRunLocked()
@@ -352,6 +353,7 @@ class WaterHeaterController private constructor(
     private fun scheduleTurnOffLocked(current: Run, deadline: Instant, reason: String) {
         current.turnOff?.cancel()
         current.deadline = deadline
+        home.waterHeater.updateRunStatus { it.copy(turnOffAt = deadline, scheduled = current.scheduled) }
         log.info("Scheduled water heater turn-off at {}. Reason: {}", deadline, reason)
         // This scheduled action is the hard constraint paired with every allowed run. It waits for elapsed time, so
         // that setting the clock back cannot prolong a run.
@@ -368,6 +370,7 @@ class WaterHeaterController private constructor(
     private fun clearRunLocked() {
         run?.turnOff?.cancel()
         run = null
+        home.waterHeater.updateRunStatus { it.copy(turnOffAt = null, scheduled = false) }
     }
 
     private fun hasActiveConstraint(now: Instant): Boolean = run?.let { it.deadline > now } == true

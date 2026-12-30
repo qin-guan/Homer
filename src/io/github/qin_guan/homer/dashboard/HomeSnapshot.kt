@@ -4,21 +4,24 @@ import io.github.qin_guan.homer.services.BathroomId
 import io.github.qin_guan.homer.services.BathroomState
 import io.github.qin_guan.homer.services.WaterHeaterInventory
 import java.time.LocalDateTime
+import java.time.ZoneId
 import kotlin.math.round
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 import kotlin.time.toJavaDuration
+import kotlin.time.toJavaInstant
 import kotlin.time.toKotlinDuration
 
 /**
  * Everything the dashboard knows about the home at one moment. Plain data with value equality: [SmartStack] ranks
- * cards from it, and the page renders it. A [LocalDateTime] is in the home's time zone.
+ * cards from it, and the page renders it. A [LocalDateTime] is in the home's time zone, [zone].
  */
 data class HomeSnapshot(
     /** When the snapshot was taken, truncated to the minute so that it only changes once a minute. */
     val now: LocalDateTime,
     val phase: DayPhase,
+    val zone: ZoneId = ZoneId.systemDefault(),
     val weather: WeatherInfo? = null,
     val indoor: IndoorClimate = IndoorClimate(null, null),
     val people: List<PersonInfo> = emptyList(),
@@ -189,6 +192,8 @@ data class MediaInfo(
 }
 
 data class LowBatteryInfo(val name: String, val percent: Double)
+
+internal fun Instant.toLocal(zone: ZoneId): LocalDateTime = toJavaInstant().atZone(zone).toLocalDateTime()
 
 internal operator fun LocalDateTime.plus(duration: Duration): LocalDateTime = plus(duration.toJavaDuration())
 

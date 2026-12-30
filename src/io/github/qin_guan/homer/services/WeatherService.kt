@@ -1,48 +1,27 @@
 package io.github.qin_guan.homer.services
 
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.future.await
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import org.slf4j.LoggerFactory
-import java.net.URI
-import java.net.http.HttpClient
-import java.net.http.HttpRequest
-import java.net.http.HttpResponse
-import java.time.Duration.ofSeconds
 import kotlin.time.Duration.Companion.minutes
 
-/** Current weather at home. [fetchWeatherCode] returns a WMO code and is replaceable for tests. */
-class WeatherService(private val fetchWeatherCode: suspend () -> Int = OpenMeteo()::currentWeatherCode) {
+/** Weather at home. [fetch] is replaceable for tests. */
+class WeatherService(private val fetch: suspend () -> OpenMeteoForecast = ::fetchOpenMeteoForecast) {
     private val log = LoggerFactory.getLogger(WeatherService::class.java)
 
+    /** The current weather and the coming hours, refreshed every few minutes. */
+    fun forecasts(): Flow<OpenMeteoForecast> = polling(5.minutes, log, "the weather", fetch)
+
     /** Descriptions of rainy current weather, emitted whenever the kind of rain changes. */
-    fun rain(): Flow<String> = weatherCodes()
+    fun rain(): Flow<String> = forecasts()
+        .map { it.current.weatherCode }
         .filter { it in RAINY }
         .map { DESCRIPTIONS.getValue(it) }
         .distinctUntilChanged()
-
-    private fun weatherCodes(): Flow<Int> = flow {
-        while (true) {
-            val code = try {
-                fetchWeatherCode()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                log.warn("Failed to fetch the weather; retrying on the next poll", e)
-                null
-            }
-            if (code != null) emit(code)
-            delay(5.minutes)
-        }
-    }
 
     companion object {
         /** Whether a WMO weather code means rain, including drizzle and thunderstorms. */
@@ -70,22 +49,35 @@ class WeatherService(private val fetchWeatherCode: suspend () -> Int = OpenMeteo
     }
 }
 
-private class OpenMeteo {
+@Serializable
+data class OpenMeteoForecast(
+    val current: Current,
+    val hourly: Hourly = Hourly(),
+    /** Offset of the forecast's local times from UTC. */
+    @SerialName("utc_offset_seconds") val utcOffsetSeconds: Int = 0,
+) {
     @Serializable
-    private data class Forecast(val current: Current)
+    data class Current(
+        /** WMO weather code. */
+        @SerialName("weather_code") val weatherCode: Int,
+        @SerialName("temperature_2m") val temperature: Double? = null,
+        @SerialName("apparent_temperature") val apparentTemperature: Double? = null,
+        @SerialName("relative_humidity_2m") val relativeHumidity: Double? = null,
+        @SerialName("is_day") val isDay: Int? = null,
+    )
 
+    /** Parallel lists, one element per hour. Times are local to the forecast's location, without an offset. */
     @Serializable
-    private data class Current(@SerialName("weather_code") val weatherCode: Int)
-
-    private val json = Json { ignoreUnknownKeys = true }
-    private val client = HttpClient.newBuilder().connectTimeout(ofSeconds(10)).build()
-    private val request = HttpRequest.newBuilder(
-        URI("https://api.open-meteo.com/v1/forecast?latitude=1.3508&longitude=103.8480&current=weather_code&timezone=auto"),
-    ).timeout(ofSeconds(30)).build()
-
-    suspend fun currentWeatherCode(): Int {
-        val response = client.sendAsync(request, HttpResponse.BodyHandlers.ofString()).await()
-        check(response.statusCode() == 200) { "Open-Meteo answered ${response.statusCode()}" }
-        return json.decodeFromString<Forecast>(response.body()).current.weatherCode
-    }
+    data class Hourly(
+        val time: List<String> = emptyList(),
+        @SerialName("temperature_2m") val temperature: List<Double?> = emptyList(),
+        @SerialName("precipitation_probability") val precipitationProbability: List<Int?> = emptyList(),
+        @SerialName("weather_code") val weatherCode: List<Int?> = emptyList(),
+    )
 }
+
+private const val OPEN_METEO_URL = "https://api.open-meteo.com/v1/forecast?latitude=1.3508&longitude=103.8480" +
+    "&current=weather_code,temperature_2m,apparent_temperature,relative_humidity_2m,is_day" +
+    "&hourly=temperature_2m,precipitation_probability,weather_code&forecast_hours=8&timezone=auto"
+
+private suspend fun fetchOpenMeteoForecast(): OpenMeteoForecast = apiJson.decodeFromString(httpGet(OPEN_METEO_URL))

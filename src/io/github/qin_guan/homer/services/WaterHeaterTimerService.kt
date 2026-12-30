@@ -2,8 +2,12 @@ package io.github.qin_guan.homer.services
 
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlin.time.Duration
 import kotlin.time.Instant
 
@@ -31,10 +35,30 @@ interface WaterHeaterControl {
     suspend fun releaseHeating(reason: String)
 }
 
+/**
+ * What the controller is doing with the heater, for display.
+ *
+ * @property turnOffAt When the current run ends, or null if there is none.
+ * @property scheduled Whether the current run was asked for with [WaterHeaterControl.heatUntil].
+ * @property lastTurnedOnAt When the controller last turned the heater on, since Homer started.
+ */
+data class WaterHeaterRunStatus(
+    val turnOffAt: Instant? = null,
+    val scheduled: Boolean = false,
+    val lastTurnedOnAt: Instant? = null,
+)
+
 /** Connects the water heater controller to the apps that ask it for heat. */
 class WaterHeaterTimerService {
     private val _heaterTurnedOff =
         MutableSharedFlow<Unit>(extraBufferCapacity = 16, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
+    private val _runStatus = MutableStateFlow(WaterHeaterRunStatus())
+
+    val runStatus: StateFlow<WaterHeaterRunStatus> = _runStatus.asStateFlow()
+
+    /** For the controller to report what it is doing. */
+    fun updateRunStatus(change: (WaterHeaterRunStatus) -> WaterHeaterRunStatus) = _runStatus.update(change)
 
     @Volatile
     var controller: WaterHeaterControl? = null

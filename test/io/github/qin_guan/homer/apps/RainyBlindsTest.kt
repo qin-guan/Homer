@@ -4,10 +4,10 @@ import io.github.qin_guan.hearth.test.HearthTestScope
 import io.github.qin_guan.hearth.test.runHearthTest
 import io.github.qin_guan.hearth.protocol.HaCommandException
 import io.github.qin_guan.homer.Home
+import io.github.qin_guan.homer.weatherOf
 import io.github.qin_guan.homer.apps.balcony.rainyDayBlindsPrompt
 import io.github.qin_guan.homer.apps.balcony.rainyNightCloseBlinds
 import io.github.qin_guan.homer.services.BlindCommand
-import io.github.qin_guan.homer.services.WeatherService
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonArray
@@ -40,7 +40,7 @@ class RainyBlindsTest {
 
     private fun promptTest(start: Instant = NOON, block: suspend HearthTestScope.() -> Unit) = runHearthTest(
         configure = {
-            home = Home(clock, WeatherService { 61 })
+            home = Home(clock, weatherOf(61))
             app("prompt") { rainyDayBlindsPrompt(home) }
         },
         start = start,
@@ -60,7 +60,7 @@ class RainyBlindsTest {
     @Test
     fun `a phone that cannot be notified does not stop the others`() = runHearthTest(
         configure = {
-            home = Home(clock, WeatherService { 61 })
+            home = Home(clock, weatherOf(61))
             app("prompt") { rainyDayBlindsPrompt(home) }
         },
         given = { onService("notify", PHONES[0]) { throw HaCommandException("failed", "phone is off") } },
@@ -115,7 +115,7 @@ class RainyBlindsTest {
         for ((start, closes) in listOf(MIDNIGHT to true, NOON to false)) {
             runHearthTest(
                 configure = {
-                    home = Home(clock, WeatherService { 61 })
+                    home = Home(clock, weatherOf(61))
                     app("night") { rainyNightCloseBlinds(home) }
                 },
                 start = start,

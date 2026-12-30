@@ -55,6 +55,9 @@ object Format {
 
     fun temperature(temperature: Double?): String = "${temperature?.let { number(it, "0.#") } ?: "--"}°"
 
+    /** Without decimals, such as the outdoor temperature or a percentage. */
+    fun whole(value: Double?): String = value?.let { number(it, "0") } ?: "--"
+
     /** A number for use in CSS and SVG. */
     fun css(value: Double): String = number(value, "0.###")
 
