@@ -1,0 +1,6 @@
+# Only what the Dockerfile copies.
+*
+!kotlin
+!module.yaml
+!resources
+!src

@@ -4,6 +4,10 @@ on:
   pull_request:
     branches:
       - main
+      - hearth
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -12,16 +16,32 @@ jobs:
     steps:
     - uses: actions/checkout@v4
 
-    - name: Setup .NET
-      uses: actions/setup-dotnet@v4
+    # The Kotlin Toolchain, the JDK and the dependencies, all of which ./kotlin downloads by itself.
+    - name: Cache downloads
+      uses: actions/cache@v4
       with:
-        dotnet-version: '11.0.x'
-
-    - name: Restore dependencies
-      run: dotnet restore Homer.slnx
+        path: ~/.cache/JetBrains
+        key: kotlin-${{ runner.os }}-${{ hashFiles('kotlin', 'module.yaml') }}
+        restore-keys: kotlin-${{ runner.os }}-
 
     - name: Build
-      run: dotnet build Homer.slnx --no-restore
+      run: ./kotlin build
 
     - name: Test
-      run: dotnet test Homer.slnx --no-build --verbosity normal
+      run: ./kotlin test
+
+  image:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Build image
+      run: docker build --tag homer .
+
+    - name: Check that it serves the dashboard
+      run: |
+        docker run --detach --name homer --env HOMER_DEMO=true --publish 8080:8080 homer
+        curl --fail --silent --show-error --output /dev/null \
+          --retry 30 --retry-delay 1 --retry-all-errors 'http://localhost:8080/?secret=demo' \
+          || { docker logs homer; exit 1; }

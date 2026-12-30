@@ -11,7 +11,8 @@ settings:
 dependencies:
   - $ktor.server.core
   - $ktor.server.netty
-  - $ktor.server.config.yaml
+  - $ktor.server.htmlBuilder
+  - $ktor.server.sse
   - ch.qos.logback:logback-classic:1.5.38
   - io.github.qin-guan:hearth-core:0.1.0
   - io.opentelemetry:opentelemetry-api:1.54.0

@@ -1,7 +1,10 @@
 package io.github.qin_guan.homer
 
+import io.github.qin_guan.homer.dashboard.ApplianceCycleTracker
+import io.github.qin_guan.homer.dashboard.DashboardState
 import io.github.qin_guan.homer.services.BathroomStatusService
 import io.github.qin_guan.homer.services.BlindCommand
+import io.github.qin_guan.homer.services.BusService
 import io.github.qin_guan.homer.services.LivingRoomRemoteCommand
 import io.github.qin_guan.homer.services.WaterHeaterInventory
 import io.github.qin_guan.homer.services.WaterHeaterTimerService
@@ -21,12 +24,20 @@ class Home(
     /** Must be the clock Hearth runs on, so that apps follow virtual time in tests. */
     val clock: Clock = Clock.System,
     val weather: WeatherService = WeatherService(),
+    /** Bus arrivals for the dashboard, or null without a DataMall account key. */
+    val buses: BusService? = null,
 ) {
-    val bathroomStatus = BathroomStatusService()
+    val bathroomStatus = BathroomStatusService(clock)
     val waterHeater = WaterHeaterTimerService()
     val waterHeaterInventory = WaterHeaterInventory(clock)
     val blindCommands = Channel<BlindCommand>(Channel.UNLIMITED)
     val livingRoomRemoteCommands = Channel<LivingRoomRemoteCommand>(1)
+
+    val dashboard = DashboardState(clock)
+
+    // Only used by the dashboard app, but a wash takes longer than a connection may last.
+    val washingMachine = ApplianceCycleTracker.washingMachine()
+    val dishwasher = ApplianceCycleTracker.dishwasher()
 
     fun localTime(zone: ZoneId): LocalTime = clock.now().toJavaInstant().atZone(zone).toLocalTime()
 

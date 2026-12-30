@@ -4,7 +4,9 @@ import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlin.time.Clock
 import kotlin.time.Duration
+import kotlin.time.Instant
 
 enum class BathroomState { Unoccupied, Occupied, Showering }
 
@@ -21,10 +23,11 @@ data class BathroomStatusChange(
     val endedShowerDuration: Duration? = null,
 )
 
-/** Bathroom status published by the shower detection apps and read by shower heating. */
-class BathroomStatusService {
+/** Bathroom status published by the shower detection apps and read by shower heating and the dashboard. */
+class BathroomStatusService(private val clock: Clock = Clock.System) {
     private val lock = Any()
     private val statuses = mutableMapOf<BathroomId, BathroomState>()
+    private val changedAt = mutableMapOf<BathroomId, Instant>()
     private val _changes = MutableSharedFlow<BathroomStatusChange>(
         extraBufferCapacity = 64,
         onBufferOverflow = BufferOverflow.DROP_OLDEST,
@@ -39,10 +42,14 @@ class BathroomStatusService {
     fun status(bathroom: BathroomId): BathroomState =
         synchronized(lock) { statuses[bathroom] ?: BathroomState.Unoccupied }
 
+    /** When the bathroom got its current status, or null if it never changed. */
+    fun since(bathroom: BathroomId): Instant? = synchronized(lock) { changedAt[bathroom] }
+
     /** Publishes [change], unless the bathroom already has that status. */
     fun set(change: BathroomStatusChange): Unit = synchronized(lock) {
         if (status(change.bathroom) == change.status) return
         statuses[change.bathroom] = change.status
+        changedAt[change.bathroom] = clock.now()
         _changes.tryEmit(change)
     }
 }
