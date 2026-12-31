@@ -12,7 +12,10 @@ if [[ ! -f "$jar" ]]; then
     mkdir -p "$cache"
     tmp=$(mktemp "$cache/download.XXXXXX")
     trap 'rm -f "$tmp"' EXIT
-    curl -fsSL "https://repo.maven.apache.org/maven2/com/pinterest/ktlint/ktlint-cli/$version/${jar##*/}" -o "$tmp"
+    artifact="com/pinterest/ktlint/ktlint-cli/$version/${jar##*/}"
+    # Shared CI runners can hit Maven Central's rate limit.
+    curl -fsSL "https://repo.maven.apache.org/maven2/$artifact" -o "$tmp" ||
+        curl -fsSL --retry 3 "https://maven-central.storage-download.googleapis.com/maven2/$artifact" -o "$tmp"
     mv "$tmp" "$jar"
 fi
 
