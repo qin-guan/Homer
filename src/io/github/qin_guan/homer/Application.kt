@@ -21,6 +21,7 @@ private val log = LoggerFactory.getLogger("io.github.qin_guan.homer.Application"
 private fun setting(name: String): String? = System.getenv(name)?.takeIf { it.isNotBlank() }
 
 fun main() {
+    Metrics.start()
     val port = setting("PORT")?.toInt() ?: 8080
     // Sample homes, without Home Assistant.
     if (setting("HOMER_DEMO").toBoolean()) {
@@ -29,7 +30,6 @@ fun main() {
         return
     }
 
-    Metrics.start()
     lateinit var home: Home
     val house = hearth {
         fromEnvironment()

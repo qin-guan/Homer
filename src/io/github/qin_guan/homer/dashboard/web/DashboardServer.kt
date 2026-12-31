@@ -6,6 +6,8 @@ import io.github.qin_guan.homer.dashboard.DashboardView
 import io.github.qin_guan.homer.dashboard.DemoScenarios
 import io.github.qin_guan.homer.dashboard.toLocal
 import io.github.qin_guan.homer.dashboard.web.Assets.assets
+import io.github.qin_guan.homer.Metrics
+import io.opentelemetry.instrumentation.ktor.v3_0.KtorServerTelemetry
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.Application
@@ -106,6 +108,7 @@ fun Application.dashboard(secret: String, source: DashboardSource) {
     val expected = secret.toByteArray()
     fun authorized(given: String?) = given != null && MessageDigest.isEqual(given.toByteArray(), expected)
 
+    Metrics.telemetry?.let { sdk -> install(KtorServerTelemetry) { setOpenTelemetry(sdk) } }
     install(SSE)
     routing {
         assets()
