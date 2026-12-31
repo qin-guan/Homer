@@ -3,6 +3,7 @@ package io.github.qin_guan.homer
 import io.github.qin_guan.hearth.app.HearthApp
 import io.github.qin_guan.homer.codegen.NumericSensorEntity
 import io.opentelemetry.api.OpenTelemetry
+import io.opentelemetry.instrumentation.logback.appender.v1_0.OpenTelemetryAppender
 import io.opentelemetry.instrumentation.runtimetelemetry.RuntimeTelemetry
 import io.opentelemetry.sdk.trace.data.DelegatingSpanData
 import io.opentelemetry.sdk.trace.data.SpanData
@@ -62,7 +63,7 @@ object Metrics {
                         default("otel.exporter.otlp.metrics.default.histogram.aggregation", "base2_exponential_bucket_histogram")
                         default("otel.attribute.value.length.limit", "4095")
                     }
-                    for (signal in listOf("traces", "metrics")) {
+                    for (signal in listOf("traces", "metrics", "logs")) {
                         if (endpoint.isNullOrBlank() && config.getString("otel.exporter.otlp.$signal.endpoint").isNullOrBlank()) {
                             put("otel.$signal.exporter", "none")
                         }
@@ -71,6 +72,7 @@ object Metrics {
             }
             .addSpanExporterCustomizer { exporter, _ -> DashboardExporter(exporter) }
             .build().openTelemetrySdk
+        OpenTelemetryAppender.install(sdk)
         telemetry = sdk
         RuntimeTelemetry.create(sdk)
     }
