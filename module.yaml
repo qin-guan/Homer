@@ -18,6 +18,7 @@ dependencies:
   - io.opentelemetry:opentelemetry-api:1.68.0
   - io.opentelemetry:opentelemetry-sdk:1.68.0
   - io.opentelemetry.instrumentation:opentelemetry-ktor-3.0:2.34.0-alpha
+  - io.opentelemetry.instrumentation:opentelemetry-logback-appender-1.0:2.34.0-alpha
   - io.opentelemetry.instrumentation:opentelemetry-runtime-telemetry:2.34.0-alpha
   - io.opentelemetry:opentelemetry-sdk-extension-autoconfigure:1.68.0
   - io.opentelemetry:opentelemetry-exporter-otlp:1.68.0: runtime-only

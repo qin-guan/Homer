@@ -7,7 +7,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
-received = {"/v1/traces": bytearray(), "/v1/metrics": bytearray()}
+received = {"/v1/logs": bytearray(), "/v1/traces": bytearray(), "/v1/metrics": bytearray()}
 
 
 class Collector(BaseHTTPRequestHandler):
@@ -23,7 +23,7 @@ with HTTPServer(("127.0.0.1", 0), Collector) as server:
     env = dict(PATH=os.environ["PATH"], HOMER_DEMO="true", PORT="18084",
                OTEL_EXPORTER_OTLP_ENDPOINT=f"http://127.0.0.1:{server.server_port}",
                OTEL_EXPORTER_OTLP_PROTOCOL="http/protobuf", OTEL_METRIC_EXPORT_INTERVAL="1000",
-               OTEL_BSP_SCHEDULE_DELAY="300")
+               OTEL_LOGS_EXPORTER="otlp", OTEL_BLRP_SCHEDULE_DELAY="300", OTEL_BSP_SCHEDULE_DELAY="300")
     app = subprocess.Popen(["java", "-jar", jar], env=env)
     try:
         for _ in range(100):
@@ -35,7 +35,7 @@ with HTTPServer(("127.0.0.1", 0), Collector) as server:
             except urllib.error.URLError:
                 time.sleep(.2)
         for _ in range(50):
-            if received["/v1/traces"] and b"http.server.request.duration" in received["/v1/metrics"]:
+            if received["/v1/logs"] and received["/v1/traces"] and b"http.server.request.duration" in received["/v1/metrics"]:
                 break
             time.sleep(.2)
         assert b"GET" in received["/v1/traces"]

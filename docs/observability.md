@@ -12,6 +12,10 @@ Restart Homer and open the dashboard. The service name defaults to `Homer`.
 For these endpoints the SDK defaults to HTTP/protobuf with gzip, delta metrics and exponential histograms.
 Explicit OTEL settings take precedence. For a collector use its own endpoint and protocol.
 Separate trace and metric endpoints also work with the full signal paths.
+
+Set `OTEL_LOGS_EXPORTER=otlp` to also send Logback events at INFO and above. Console output stays enabled.
+Use `OTEL_EXPORTER_OTLP_LOGS_ENDPOINT` for a separate destination (include `/v1/logs` for HTTP).
+Review messages and exceptions for sensitive data before enabling export. Span filtering does not redact logs.
 Without an endpoint, export is disabled.
 
 After a minute check both queries in New Relic.
