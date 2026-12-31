@@ -39,8 +39,7 @@ class BathroomStatusService(private val clock: Clock = Clock.System) {
     val anyShowering: Boolean
         get() = synchronized(lock) { BathroomState.Showering in statuses.values }
 
-    fun status(bathroom: BathroomId): BathroomState =
-        synchronized(lock) { statuses[bathroom] ?: BathroomState.Unoccupied }
+    fun status(bathroom: BathroomId): BathroomState = synchronized(lock) { statuses[bathroom] ?: BathroomState.Unoccupied }
 
     /** When the bathroom got its current status, or null if it never changed. */
     fun since(bathroom: BathroomId): Instant? = synchronized(lock) { changedAt[bathroom] }

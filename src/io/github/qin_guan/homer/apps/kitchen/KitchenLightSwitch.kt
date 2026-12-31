@@ -12,10 +12,16 @@ suspend fun HearthApp.kitchenLightSwitch() {
     val presses = entities.event.kitchenLightsAction.presses()
 
     presses
-        .filter { Metrics.automationEvent("kitchen_light_switch"); it == "double_left" }
+        .filter {
+            Metrics.automationEvent("kitchen_light_switch")
+            it == "double_left"
+        }
         .subscribe { entities.switch.diningTableLights.toggle() }
 
     presses
-        .filter { Metrics.automationEvent("kitchen_light_switch"); it == "single_left" }
+        .filter {
+            Metrics.automationEvent("kitchen_light_switch")
+            it == "single_left"
+        }
         .subscribe { entities.switch.kitchenLightsLeft.toggle() }
 }

@@ -11,12 +11,20 @@ import io.github.qin_guan.homer.watts
 suspend fun HearthApp.smartPlugMetrics() {
     val sensors = Entities(hearth).sensor
     val power = listOf(
-        sensors.bedroom2IkeaPlugPower, sensors.bedroom3IkeaPlugPower, sensors.bedroom4IkeaPlugPower,
-        sensors.livingRoomIkeaPlugPower, sensors.masterBedroomIkeaPlugPower, sensors.smartWiFiPlugPower,
+        sensors.bedroom2IkeaPlugPower,
+        sensors.bedroom3IkeaPlugPower,
+        sensors.bedroom4IkeaPlugPower,
+        sensors.livingRoomIkeaPlugPower,
+        sensors.masterBedroomIkeaPlugPower,
+        sensors.smartWiFiPlugPower,
     )
     val energy = listOf(
-        sensors.bedroom2IkeaPlugEnergy, sensors.bedroom3IkeaPlugEnergy, sensors.bedroom4IkeaPlugEnergy,
-        sensors.livingRoomIkeaPlugEnergy, sensors.masterBedroomIkeaPlugEnergy, sensors.smartWiFiPlugEnergy,
+        sensors.bedroom2IkeaPlugEnergy,
+        sensors.bedroom3IkeaPlugEnergy,
+        sensors.bedroom4IkeaPlugEnergy,
+        sensors.livingRoomIkeaPlugEnergy,
+        sensors.masterBedroomIkeaPlugEnergy,
+        sensors.smartWiFiPlugEnergy,
     )
 
     closeOnStop(

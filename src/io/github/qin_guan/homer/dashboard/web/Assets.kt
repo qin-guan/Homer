@@ -10,7 +10,11 @@ internal object Assets {
     private const val PACKAGE = "dashboard"
     private const val PATH = "/assets"
     private val VERSIONED = listOf(
-        "home.css", "dashboard.js", "vendor/fontawesome.min.css", "vendor/solid.min.css", "vendor/idiomorph.min.js",
+        "home.css",
+        "dashboard.js",
+        "vendor/fontawesome.min.css",
+        "vendor/solid.min.css",
+        "vendor/idiomorph.min.js",
     )
 
     /** Changes whenever any of the assets does, for browsers to tell that they are out of date. */

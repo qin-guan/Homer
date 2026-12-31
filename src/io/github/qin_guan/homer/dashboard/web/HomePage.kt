@@ -12,10 +12,10 @@ import io.github.qin_guan.homer.dashboard.QuickToggleKind
 import io.github.qin_guan.homer.dashboard.WeatherText
 import kotlinx.html.ButtonType
 import kotlinx.html.FlowContent
+import kotlinx.html.FlowOrInteractiveOrPhrasingContent
+import kotlinx.html.FlowOrPhrasingContent
 import kotlinx.html.HTML
 import kotlinx.html.HTMLTag
-import kotlinx.html.FlowOrPhrasingContent
-import kotlinx.html.FlowOrInteractiveOrPhrasingContent
 import kotlinx.html.body
 import kotlinx.html.button
 import kotlinx.html.div
@@ -73,28 +73,27 @@ internal fun HTML.homePage(content: String) {
 }
 
 /** Everything the server owns, as one element that the browser morphs into place. */
-internal fun renderHome(view: DashboardView?, context: RenderContext): String =
-    createHTML(prettyPrint = false).div("home ${appearance(view?.home)}") {
-        id = "home"
-        attributes["data-glass"] = if (context.liteGlass) "lite" else "full"
-        if (view == null) {
-            div("connecting material") { +"正在连接 Home Assistant…" }
-        } else {
-            div("home-grid") {
-                hero(view.home, context)
-                stack(view.pages, view.home, context)
-                dock(view.home)
-            }
-            blindsSheet(view.home.blinds)
-            waterHeaterSheet(view.home)
-            energySheet(view.home)
+internal fun renderHome(view: DashboardView?, context: RenderContext): String = createHTML(prettyPrint = false).div("home ${appearance(view?.home)}") {
+    id = "home"
+    attributes["data-glass"] = if (context.liteGlass) "lite" else "full"
+    if (view == null) {
+        div("connecting material") { +"正在连接 Home Assistant…" }
+    } else {
+        div("home-grid") {
+            hero(view.home, context)
+            stack(view.pages, view.home, context)
+            dock(view.home)
         }
-        // Filled in by the browser.
-        div("notice material") {
-            id = "notice"
-            attributes["role"] = "status"
-        }
+        blindsSheet(view.home.blinds)
+        waterHeaterSheet(view.home)
+        energySheet(view.home)
     }
+    // Filled in by the browser.
+    div("notice material") {
+        id = "notice"
+        attributes["role"] = "status"
+    }
+}
 
 /**
  * Light by day and dark from dusk, like the Automatic appearance: the hub has no appearance setting of its own.
@@ -188,7 +187,9 @@ private fun FlowContent.tile(toggle: QuickToggle, home: HomeSnapshot) {
                 attributes["aria-pressed"] = toggle.on.toString()
                 action(DashboardAction.Toggle(toggle.key))
             }
+
             QuickToggleKind.Blinds -> opens(Sheet.Blinds)
+
             QuickToggleKind.WaterHeater -> opens(Sheet.WaterHeater)
         }
         span("tile__icon") { if (toggle.icon == "blinds") blindsIcon() else icon(toggle.icon) }
@@ -220,7 +221,10 @@ internal fun HTMLTag.opens(sheet: Sheet) {
 }
 
 internal fun FlowOrInteractiveOrPhrasingContent.actionButton(
-    classes: String, action: DashboardAction, icon: String? = null, label: String,
+    classes: String,
+    action: DashboardAction,
+    icon: String? = null,
+    label: String,
 ) = button(classes = "$classes pressable", type = ButtonType.button) {
     action(action)
     icon?.let { icon(it) }

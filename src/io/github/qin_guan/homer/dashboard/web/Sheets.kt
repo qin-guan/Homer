@@ -24,7 +24,12 @@ import kotlinx.html.span
 
 /** Hidden until the browser opens it, and closed by a tap next to it. */
 private fun FlowContent.sheet(
-    sheet: Sheet, title: String, subtitle: String, accent: String, icon: SPAN.() -> Unit, body: DIV.() -> Unit,
+    sheet: Sheet,
+    title: String,
+    subtitle: String,
+    accent: String,
+    icon: SPAN.() -> Unit,
+    body: DIV.() -> Unit,
 ) = div("sheet-backdrop") {
     id = "sheet-${sheet.id}"
     attributes["data-close"] = ""
@@ -49,35 +54,34 @@ private fun FlowContent.sheet(
 }
 
 /** Three blinds side by side: drag each window down to lower its blind. */
-internal fun FlowContent.blindsSheet(blinds: BlindsInfo) =
-    sheet(Sheet.Blinds, "阳台窗帘", "上下拖动每一片窗帘", "blue", { blindsIcon() }) {
-        div("blinds") {
-            blinds.positions.take(3).forEachIndexed { index, position ->
-                val value = position / BlindsInfo.CLOSED
-                div("blind") {
-                    attributes["data-blind"] = "$index"
-                    attributes["data-value"] = Format.css(value)
-                    css("--value" to Format.css(value))
-                    div("blind__label") {
-                        +"${index + 1}"
-                        small { +Format.blindsState(value) }
-                    }
-                    // The browser marks where the blind was sent, and moves it along with a finger.
-                    div("blind__track") {
-                        div("blind__ghost") {}
-                        div("blind__fabric") {}
-                        div("blind__target") {}
-                    }
+internal fun FlowContent.blindsSheet(blinds: BlindsInfo) = sheet(Sheet.Blinds, "阳台窗帘", "上下拖动每一片窗帘", "blue", { blindsIcon() }) {
+    div("blinds") {
+        blinds.positions.take(3).forEachIndexed { index, position ->
+            val value = position / BlindsInfo.CLOSED
+            div("blind") {
+                attributes["data-blind"] = "$index"
+                attributes["data-value"] = Format.css(value)
+                css("--value" to Format.css(value))
+                div("blind__label") {
+                    +"${index + 1}"
+                    small { +Format.blindsState(value) }
+                }
+                // The browser marks where the blind was sent, and moves it along with a finger.
+                div("blind__track") {
+                    div("blind__ghost") {}
+                    div("blind__fabric") {}
+                    div("blind__target") {}
                 }
             }
         }
-        div("sheet__side") {
-            actionButton("gbtn", DashboardAction.MoveBlinds(listOf(0, 1, 2), 0.0), "fa-angles-up", "全部打开")
-            actionButton("gbtn", DashboardAction.MoveBlinds(listOf(0, 1, 2), 3.0), "fa-angles-down", "全部关闭")
-            actionButton("gbtn", DashboardAction.StopBlinds, "fa-stop", "停止")
-            actionButton("gbtn is-minor", DashboardAction.CalibrateBlinds, "fa-ruler-vertical", "校准位置")
-        }
     }
+    div("sheet__side") {
+        actionButton("gbtn", DashboardAction.MoveBlinds(listOf(0, 1, 2), 0.0), "fa-angles-up", "全部打开")
+        actionButton("gbtn", DashboardAction.MoveBlinds(listOf(0, 1, 2), 3.0), "fa-angles-down", "全部关闭")
+        actionButton("gbtn", DashboardAction.StopBlinds, "fa-stop", "停止")
+        actionButton("gbtn is-minor", DashboardAction.CalibrateBlinds, "fa-ruler-vertical", "校准位置")
+    }
+}
 
 /** The water heater up close: how much hot water is left, and buttons to heat for a set time. */
 internal fun FlowContent.waterHeaterSheet(home: HomeSnapshot) {

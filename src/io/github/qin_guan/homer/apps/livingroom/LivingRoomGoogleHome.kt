@@ -38,8 +38,7 @@ private val log = LoggerFactory.getLogger("io.github.qin_guan.homer.apps.livingr
  *
  * @param idleFor How long the hub has been in its current state.
  */
-internal fun shouldCast(occupied: Boolean, hubState: String?, appId: String?, idleFor: Duration): Boolean =
-    occupied && hubState == "off" && appId != DASHBOARD_APP_ID && idleFor >= IDLE_BEFORE_CAST
+internal fun shouldCast(occupied: Boolean, hubState: String?, appId: String?, idleFor: Duration): Boolean = occupied && hubState == "off" && appId != DASHBOARD_APP_ID && idleFor >= IDLE_BEFORE_CAST
 
 /**
  * Keeps the Home Assistant dashboard on the living room Nest Hub while someone is in the living room. The hub closes
@@ -60,8 +59,10 @@ suspend fun HearthApp.livingRoomGoogleHome(home: Home) {
     // while it is already on.
     val presence = with(entities.binarySensor) {
         listOf(
-            presenceSensorFp2B4c4PresenceSensor1, presenceSensorFp2B4c4PresenceSensor2,
-            presenceSensorFp2B4c4PresenceSensor3, presenceSensorFp2B4c4PresenceSensor4,
+            presenceSensorFp2B4c4PresenceSensor1,
+            presenceSensorFp2B4c4PresenceSensor2,
+            presenceSensorFp2B4c4PresenceSensor3,
+            presenceSensorFp2B4c4PresenceSensor4,
             presenceSensorFp2B4c4PresenceSensor7,
         )
     }
@@ -85,10 +86,12 @@ suspend fun HearthApp.livingRoomGoogleHome(home: Home) {
 
         lastCast = now
         log.info("Casting the dashboard to the living room Nest Hub, which was idle for {} minutes", idleFor.inWholeMinutes)
-        hub.playMedia(buildJsonObject {
-            put("media_content_id", "google-home")
-            put("media_content_type", "lovelace")
-        })
+        hub.playMedia(
+            buildJsonObject {
+                put("media_content_id", "google-home")
+                put("media_content_type", "lovelace")
+            },
+        )
     }
 
     // Logged so a dashboard that drops out while being used can be told apart from one that times out.
@@ -97,7 +100,8 @@ suspend fun HearthApp.livingRoomGoogleHome(home: Home) {
         .subscribe {
             log.info(
                 "The dashboard left the living room Nest Hub, which is now {}; it is recast once the hub has been idle for {}",
-                it.new?.state, IDLE_BEFORE_CAST,
+                it.new?.state,
+                IDLE_BEFORE_CAST,
             )
         }
 }

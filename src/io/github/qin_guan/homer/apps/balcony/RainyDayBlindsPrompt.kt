@@ -9,8 +9,8 @@ import io.github.qin_guan.homer.notifyQin
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.mapNotNull
-import kotlinx.serialization.SerializationException
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
@@ -57,12 +57,15 @@ suspend fun HearthApp.rainyDayBlindsPrompt(home: Home) {
         .subscribe { forecast ->
             val prompt = buildJsonObject {
                 put("tag", CLOSE_BLINDS)
-                put("actions", buildJsonArray {
-                    add(button("现在", ActionData(CLOSE_BLINDS, CloseAfter.Now)))
-                    add(button("等30分钟", ActionData(CLOSE_BLINDS, CloseAfter.ThirtyMinutes)))
-                    add(button("等60分钟", ActionData(CLOSE_BLINDS, CloseAfter.SixtyMinutes)))
-                    add(buildJsonObject { put("title", "不关") })
-                })
+                put(
+                    "actions",
+                    buildJsonArray {
+                        add(button("现在", ActionData(CLOSE_BLINDS, CloseAfter.Now)))
+                        add(button("等30分钟", ActionData(CLOSE_BLINDS, CloseAfter.ThirtyMinutes)))
+                        add(button("等60分钟", ActionData(CLOSE_BLINDS, CloseAfter.SixtyMinutes)))
+                        add(buildJsonObject { put("title", "不关") })
+                    },
+                )
             }
             notifyEveryone("快要下雨了！ ($forecast)", "主人想关阳台窗帘吗？", prompt)
         }
@@ -85,13 +88,15 @@ private fun button(title: String, action: ActionData): JsonElement = buildJsonOb
 }
 
 /** Other actions, and anything not written by this app, are not for us. */
-private fun parseAction(actionName: String): ActionData? =
-    if (!actionName.startsWith('{')) null
-    else try {
+private fun parseAction(actionName: String): ActionData? = if (!actionName.startsWith('{')) {
+    null
+} else {
+    try {
         Json.decodeFromString<ActionData>(actionName)
     } catch (_: SerializationException) {
         null
     }
+}
 
 /** Every phone gets the message, whether or not another one failed. */
 private suspend fun HearthApp.notifyEveryone(message: String, title: String? = null, data: JsonElement? = null) {

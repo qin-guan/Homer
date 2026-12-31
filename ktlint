@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Run ./ktlint to check Kotlin sources or ./ktlint -F to format them.
+set -euo pipefail
+cd "$(dirname "$0")"
+
+version=1.8.0
+sha256=369ad2b789f95a011f807e1fcb690ccef80bd7cd014fd139e73ae82dcc0baeab
+cache="${XDG_CACHE_HOME:-$HOME/.cache}/ktlint"
+jar="$cache/ktlint-cli-$version-all.jar"
+
+if [[ ! -f "$jar" ]]; then
+    mkdir -p "$cache"
+    tmp=$(mktemp "$cache/download.XXXXXX")
+    trap 'rm -f "$tmp"' EXIT
+    artifact="com/pinterest/ktlint/ktlint-cli/$version/${jar##*/}"
+    # Shared CI runners can hit Maven Central's rate limit.
+    curl -fsSL "https://repo.maven.apache.org/maven2/$artifact" -o "$tmp" ||
+        curl -fsSL --retry 3 "https://maven-central.storage-download.googleapis.com/maven2/$artifact" -o "$tmp"
+    mv "$tmp" "$jar"
+fi
+
+echo "$sha256  $jar" | shasum -a 256 -c - >/dev/null
+exec java -jar "$jar" "$@" 'src/**/*.kt' \
+    'test/**/*.kt' \
+    '!src/io/github/qin_guan/homer/codegen/**'

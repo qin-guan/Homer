@@ -28,18 +28,48 @@ fun HearthApp.airconMetrics() {
     val entities = Entities(hearth)
     val aircons = with(entities.sensor) {
         listOf(
-            Aircon(entities.climate.daikinap16703, daikinap16703InsideTemperature, daikinap16703OutsideTemperature,
-                daikinap16703CompressorEstimatedPowerConsumption, daikinap16703EnergyConsumption),
-            Aircon(entities.climate.daikinap25067, daikinap25067InsideTemperature, daikinap25067OutsideTemperature,
-                daikinap25067CompressorEstimatedPowerConsumption, daikinap25067EnergyConsumption),
-            Aircon(entities.climate.daikinap35095, daikinap35095InsideTemperature, daikinap35095OutsideTemperature,
-                daikinap35095CompressorEstimatedPowerConsumption, daikinap35095EnergyConsumption),
-            Aircon(entities.climate.daikinap59921, daikinap59921InsideTemperature, daikinap59921OutsideTemperature,
-                daikinap59921CompressorEstimatedPowerConsumption, daikinap59921EnergyConsumption),
-            Aircon(entities.climate.daikinap79207, daikinap79207InsideTemperature, daikinap79207OutsideTemperature,
-                daikinap79207CompressorEstimatedPowerConsumption, daikinap79207EnergyConsumption),
-            Aircon(entities.climate.daikinap97235, daikinap97235InsideTemperature, daikinap97235OutsideTemperature,
-                daikinap97235CompressorEstimatedPowerConsumption, daikinap97235EnergyConsumption),
+            Aircon(
+                entities.climate.daikinap16703,
+                daikinap16703InsideTemperature,
+                daikinap16703OutsideTemperature,
+                daikinap16703CompressorEstimatedPowerConsumption,
+                daikinap16703EnergyConsumption,
+            ),
+            Aircon(
+                entities.climate.daikinap25067,
+                daikinap25067InsideTemperature,
+                daikinap25067OutsideTemperature,
+                daikinap25067CompressorEstimatedPowerConsumption,
+                daikinap25067EnergyConsumption,
+            ),
+            Aircon(
+                entities.climate.daikinap35095,
+                daikinap35095InsideTemperature,
+                daikinap35095OutsideTemperature,
+                daikinap35095CompressorEstimatedPowerConsumption,
+                daikinap35095EnergyConsumption,
+            ),
+            Aircon(
+                entities.climate.daikinap59921,
+                daikinap59921InsideTemperature,
+                daikinap59921OutsideTemperature,
+                daikinap59921CompressorEstimatedPowerConsumption,
+                daikinap59921EnergyConsumption,
+            ),
+            Aircon(
+                entities.climate.daikinap79207,
+                daikinap79207InsideTemperature,
+                daikinap79207OutsideTemperature,
+                daikinap79207CompressorEstimatedPowerConsumption,
+                daikinap79207EnergyConsumption,
+            ),
+            Aircon(
+                entities.climate.daikinap97235,
+                daikinap97235InsideTemperature,
+                daikinap97235OutsideTemperature,
+                daikinap97235CompressorEstimatedPowerConsumption,
+                daikinap97235EnergyConsumption,
+            ),
         )
     }
     val meter = Metrics.meter

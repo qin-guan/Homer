@@ -48,12 +48,12 @@ import io.github.qin_guan.homer.services.BusService
 import io.github.qin_guan.homer.services.OpenMeteoForecast
 import io.github.qin_guan.homer.watts
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.contentOrNull
@@ -110,9 +110,11 @@ suspend fun HearthApp.smartDashboard(home: Home) {
         launch {
             // DataMall is polled often, so only while a dashboard is open.
             watching.collectLatest { watched ->
-                if (watched) buses.arrivals().collect {
-                    reader.buses[it.service] = it
-                    updates.value++
+                if (watched) {
+                    buses.arrivals().collect {
+                        reader.buses[it.service] = it
+                        updates.value++
+                    }
                 }
             }
         }
@@ -199,26 +201,32 @@ private class HomeReader(private val home: Home, entities: Entities, private val
 
     private val rooms = listOf(
         Room(
-            SmartStack.LIVING_ROOM, "客厅",
-            binary.presenceSensorFp2B4c4PresenceSensor1, binary.presenceSensorFp2B4c4PresenceSensor2,
-            binary.presenceSensorFp2B4c4PresenceSensor3, binary.presenceSensorFp2B4c4PresenceSensor4,
+            SmartStack.LIVING_ROOM,
+            "客厅",
+            binary.presenceSensorFp2B4c4PresenceSensor1,
+            binary.presenceSensorFp2B4c4PresenceSensor2,
+            binary.presenceSensorFp2B4c4PresenceSensor3,
+            binary.presenceSensorFp2B4c4PresenceSensor4,
             binary.presenceSensorFp2B4c4PresenceSensor7,
         ),
         Room(SmartStack.DINING_ROOM, "餐厅", binary.presenceSensorFp2B4c4PresenceSensor5),
         Room(
-            SmartStack.KITCHEN, "厨房",
-            binary.humanSensor2a872668AnyPresence, binary.presenceSensorFp2B4c4PresenceSensor6,
+            SmartStack.KITCHEN,
+            "厨房",
+            binary.humanSensor2a872668AnyPresence,
+            binary.presenceSensorFp2B4c4PresenceSensor6,
         ),
         Room(
-            SmartStack.BALCONY, "阳台",
-            binary.humanSensor2aD15cf4AnyPresence, binary.presenceSensorFp2B4c4PresenceSensor8,
+            SmartStack.BALCONY,
+            "阳台",
+            binary.humanSensor2aD15cf4AnyPresence,
+            binary.presenceSensorFp2B4c4PresenceSensor8,
         ),
         Room("master", "主卧", binary.presenceSensorFp25939PresenceSensor1),
         Room("bedroom4", "卧室四", entities.inputBoolean.bedroom4Presence),
     )
 
-    private fun aircon(entity: ClimateEntity, name: String, roomId: String, temperature: NumericSensorEntity) =
-        Device(entity, name, roomId, DeviceKind.Aircon, temperature)
+    private fun aircon(entity: ClimateEntity, name: String, roomId: String, temperature: NumericSensorEntity) = Device(entity, name, roomId, DeviceKind.Aircon, temperature)
 
     // Only lights known to be wired to a relay of their own: some wall switch channels run decoupled and stay on.
     private val devices = listOf(
@@ -295,8 +303,14 @@ private class HomeReader(private val home: Home, entities: Entities, private val
         addAll(listOf(waterHeater, waterHeaterBudget, media, dehumidifier, dehumidifierTankFull))
         addAll(people)
         rooms.forEach { addAll(it.presence) }
-        devices.forEach { add(it.entity); add(it.temperature) }
-        toggles.forEach { add(it.entity); add(it.temperature) }
+        devices.forEach {
+            add(it.entity)
+            add(it.temperature)
+        }
+        toggles.forEach {
+            add(it.entity)
+            add(it.temperature)
+        }
         energy.forEach { source -> source.meters.forEach { add(it.sensor) } }
         batteries.forEach { add(it.second) }
     }.mapNotNullTo(mutableSetOf()) { it?.entityId }
@@ -328,10 +342,16 @@ private class HomeReader(private val home: Home, entities: Entities, private val
             ),
             appliances = listOf(
                 readAppliance(
-                    ApplianceKind.WashingMachine, "洗衣机", home.washingMachine, sensors.washingMachineCurrentConsumption,
+                    ApplianceKind.WashingMachine,
+                    "洗衣机",
+                    home.washingMachine,
+                    sensors.washingMachineCurrentConsumption,
                 ),
                 readAppliance(
-                    ApplianceKind.Dishwasher, "洗碗机", home.dishwasher, sensors.dishwasherPlugCurrentConsumption,
+                    ApplianceKind.Dishwasher,
+                    "洗碗机",
+                    home.dishwasher,
+                    sensors.dishwasherPlugCurrentConsumption,
                 ),
             ),
             energy = readEnergy(),
@@ -350,7 +370,10 @@ private class HomeReader(private val home: Home, entities: Entities, private val
     private val EntityState?.changedAt: LocalDateTime? get() = this?.lastChanged?.toLocal(zone)
 
     private fun readPerson(person: PersonEntity) = PersonInfo(
-        person.entityId, person.friendlyName ?: person.entityId, person.state?.state == "home", person.state.changedAt,
+        person.entityId,
+        person.friendlyName ?: person.entityId,
+        person.state?.state == "home",
+        person.state.changedAt,
     )
 
     private fun readRoom(room: Room): RoomInfo {
@@ -388,13 +411,19 @@ private class HomeReader(private val home: Home, entities: Entities, private val
             detail = it.temperature?.value?.finite()?.let(Format::temperature),
         )
     } + QuickToggle(
-        "blinds", "窗帘", "blinds", QuickToggleKind.Blinds,
+        "blinds",
+        "窗帘",
+        "blinds",
+        QuickToggleKind.Blinds,
         on = blinds.percentClosed > 2,
         available = true,
         Tint.Sky,
         Format.blindsState(blinds.percentClosed / 100.0),
     ) + QuickToggle(
-        "water-heater", "热水器", "fa-fire-flame-curved", QuickToggleKind.WaterHeater,
+        "water-heater",
+        "热水器",
+        "fa-fire-flame-curved",
+        QuickToggleKind.WaterHeater,
         on = waterHeater.state.isOn,
         available = waterHeater.state.isAvailable,
         Tint.Ember,
@@ -412,11 +441,13 @@ private class HomeReader(private val home: Home, entities: Entities, private val
         )
     }
 
-    private fun readBathroom(id: BathroomId, name: String) =
-        BathroomInfo(id, name, home.bathroomStatus.status(id), home.bathroomStatus.since(id)?.toLocal(zone))
+    private fun readBathroom(id: BathroomId, name: String) = BathroomInfo(id, name, home.bathroomStatus.status(id), home.bathroomStatus.since(id)?.toLocal(zone))
 
     private fun readAppliance(
-        kind: ApplianceKind, name: String, tracker: ApplianceCycleTracker, power: NumericSensorEntity,
+        kind: ApplianceKind,
+        name: String,
+        tracker: ApplianceCycleTracker,
+        power: NumericSensorEntity,
     ) = ApplianceInfo(kind, name, tracker.status, tracker.startedAt, tracker.finishedAt, power.watts.rounded(-1))
 
     /** Each part's total is rounded from its meters' sum, so standby draw that rounds away per device still counts. */
@@ -435,13 +466,13 @@ private class HomeReader(private val home: Home, entities: Entities, private val
         return EnergyInfo(parts.sumOf { it.watts }, parts)
     }
 
-    private fun readBuses(now: LocalDateTime): List<BusInfo> =
-        BusService.SERVICES.mapNotNull { (service, _) -> buses[service] }.map { bus ->
-            BusInfo(
-                bus.service, bus.stop,
-                bus.next.map { BusArrival(it.at.toLocal(zone), it.load) }.filter { it.at >= now - 1.minutes },
-            )
-        }
+    private fun readBuses(now: LocalDateTime): List<BusInfo> = BusService.SERVICES.mapNotNull { (service, _) -> buses[service] }.map { bus ->
+        BusInfo(
+            bus.service,
+            bus.stop,
+            bus.next.map { BusArrival(it.at.toLocal(zone), it.load) }.filter { it.at >= now - 1.minutes },
+        )
+    }
 
     private fun readMedia(): MediaInfo? {
         val state = media.state?.state?.takeIf { it == "playing" || it == "paused" } ?: return null
@@ -494,8 +525,12 @@ private class HomeReader(private val home: Home, entities: Entities, private val
         }
         return with(forecast.current) {
             WeatherInfo(
-                temperature.rounded(1), apparentTemperature.rounded(0), relativeHumidity.rounded(0), weatherCode,
-                isDay != 0, hours,
+                temperature.rounded(1),
+                apparentTemperature.rounded(0),
+                relativeHumidity.rounded(0),
+                weatherCode,
+                isDay != 0,
+                hours,
             )
         }
     }
@@ -514,10 +549,15 @@ internal fun phaseFor(time: LocalTime, sunElevation: Double?, sunRising: Boolean
         }
 
         time < LocalTime.of(6, 30) -> DayPhase.LateNight
+
         time < LocalTime.of(7, 30) -> DayPhase.Dawn
+
         morning -> DayPhase.Morning
+
         time < LocalTime.of(18, 30) -> DayPhase.Afternoon
+
         time < LocalTime.of(19, 30) -> DayPhase.Dusk
+
         else -> DayPhase.Night
     }
 }

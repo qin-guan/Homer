@@ -22,9 +22,9 @@ import org.slf4j.LoggerFactory
 import kotlin.math.abs
 import kotlin.math.round
 import kotlin.time.Clock
-import kotlin.time.DurationUnit
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.DurationUnit
 
 private val log = LoggerFactory.getLogger("io.github.qin_guan.homer.apps.balcony.Blinds")
 
@@ -60,9 +60,13 @@ fun HearthApp.blinds(home: Home) {
                 when (command) {
                     // The movement was cancelled above.
                     is BlindCommand.Stop -> launch { blinds.send(blind, "Stop") }
+
                     is BlindCommand.Up -> movements[blind] = launch { blinds.move(blind, -1, 0.0, stopAtTarget = false) }
+
                     is BlindCommand.Down -> movements[blind] = launch { blinds.move(blind, 1, DOWN, stopAtTarget = false) }
+
                     is BlindCommand.GoTo -> movements[blind] = launch { blinds.goTo(blind, command.position) }
+
                     is BlindCommand.Calibrate -> movements[blind] = launch { blinds.calibrate(blind) }
                 }
             }
@@ -95,8 +99,7 @@ private class BalconyBlinds(private val app: HearthApp, private val clock: Clock
 
     private fun setPosition(blind: Int, value: Double) = synchronized(positions) { positions[blind] = value }
 
-    suspend fun send(blind: Int, action: String) =
-        remote.sendCommand(JsonPrimitive("${BLIND_NAMES[blind]} $action"), REMOTE_DEVICE)
+    suspend fun send(blind: Int, action: String) = remote.sendCommand(JsonPrimitive("${BLIND_NAMES[blind]} $action"), REMOTE_DEVICE)
 
     /** Saves are serialized and snapshot inside the lock, so the last one to write always holds the latest positions. */
     private suspend fun save() = saveLock.withLock {

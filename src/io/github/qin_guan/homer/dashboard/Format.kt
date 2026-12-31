@@ -16,8 +16,7 @@ object Format {
 
     private val PERSON_COLORS = listOf("blue", "orange", "green", "purple", "teal", "pink", "indigo")
 
-    fun date(date: LocalDateTime): String =
-        "${date.monthValue}月${date.dayOfMonth}日 星期${WEEKDAYS[date.dayOfWeek.ordinal]}"
+    fun date(date: LocalDateTime): String = "${date.monthValue}月${date.dayOfMonth}日 星期${WEEKDAYS[date.dayOfWeek.ordinal]}"
 
     fun greeting(now: LocalDateTime): String = when (now.hour) {
         in 5..10 -> "早上好"
@@ -47,11 +46,9 @@ object Format {
     }
 
     /** Whole minutes until [at], or null when it's due now. */
-    fun minutesUntil(at: LocalDateTime, now: LocalDateTime): Int? =
-        floor((at since now).toDouble(DurationUnit.MINUTES)).toInt().takeIf { it > 0 }
+    fun minutesUntil(at: LocalDateTime, now: LocalDateTime): Int? = floor((at since now).toDouble(DurationUnit.MINUTES)).toInt().takeIf { it > 0 }
 
-    fun power(watts: Double): String =
-        if (watts >= 1000) "${number(watts / 1000, "0.00")} kW" else "${number(watts, "0")} W"
+    fun power(watts: Double): String = if (watts >= 1000) "${number(watts / 1000, "0.00")} kW" else "${number(watts, "0")} W"
 
     fun temperature(temperature: Double?): String = "${temperature?.let { number(it, "0.#") } ?: "--"}°"
 
@@ -122,8 +119,7 @@ object Format {
     }
 
     // A new DecimalFormat every time, because they are not thread-safe.
-    private fun number(value: Double, pattern: String): String =
-        DecimalFormat(pattern, DecimalFormatSymbols.getInstance(Locale.ROOT))
-            .apply { roundingMode = RoundingMode.HALF_UP }
-            .format(value)
+    private fun number(value: Double, pattern: String): String = DecimalFormat(pattern, DecimalFormatSymbols.getInstance(Locale.ROOT))
+        .apply { roundingMode = RoundingMode.HALF_UP }
+        .format(value)
 }

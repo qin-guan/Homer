@@ -9,7 +9,8 @@ import io.github.qin_guan.homer.services.BathroomId
 suspend fun HearthApp.masterBathroomShowerDetection(home: Home) {
     val entities = Entities(hearth)
     showerDetection(
-        home, BathroomId.MasterBathroom,
+        home,
+        BathroomId.MasterBathroom,
         entities.inputBoolean.masterBathroomPresence,
         listOf(
             entities.binarySensor.masterBathroomSinkMotionOccupancy,

@@ -18,8 +18,8 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.slf4j.LoggerFactory
-import kotlin.math.min
 import java.io.IOException
+import kotlin.math.min
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -375,8 +375,7 @@ class WaterHeaterController private constructor(
 
     private fun hasActiveConstraint(now: Instant): Boolean = run?.let { it.deadline > now } == true
 
-    private fun unusedAllocationLocked(): Duration =
-        run?.takeUnless { it.scheduled }?.let { (it.deadline - clock.now()).coerceAtLeast(Duration.ZERO) } ?: Duration.ZERO
+    private fun unusedAllocationLocked(): Duration = run?.takeUnless { it.scheduled }?.let { (it.deadline - clock.now()).coerceAtLeast(Duration.ZERO) } ?: Duration.ZERO
 
     private suspend fun mirrorBudget(change: StateChange) {
         val minutes = change.newValue ?: return
@@ -398,8 +397,7 @@ class WaterHeaterController private constructor(
         }
     }
 
-    private fun budgetLeft(): Double =
-        (minutesLeftOverride ?: budgetHelper.value)?.takeIf { it.isFinite() }?.coerceIn(0.0, DailyBudgetMinutes) ?: 0.0
+    private fun budgetLeft(): Double = (minutesLeftOverride ?: budgetHelper.value)?.takeIf { it.isFinite() }?.coerceIn(0.0, DailyBudgetMinutes) ?: 0.0
 
     /** Records the new budget locally, and in Home Assistant. */
     private suspend fun writeBudgetLocked(minutes: Double) {

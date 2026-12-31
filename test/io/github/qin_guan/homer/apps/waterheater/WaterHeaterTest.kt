@@ -11,11 +11,11 @@ import io.github.qin_guan.homer.services.BathroomId
 import io.github.qin_guan.homer.services.BathroomState
 import io.github.qin_guan.homer.services.BathroomStatusChange
 import io.github.qin_guan.homer.services.WaterHeaterControl
-import java.io.IOException
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.serialization.json.jsonPrimitive
+import java.io.IOException
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -196,7 +196,10 @@ class WaterHeaterControllerTest {
         advanceTimeBy(30.minutes)
         assertTrue(offCalls().isEmpty())
 
-        ha.onService("switch", "turn_on") { ha.setState(HEATER, "on"); null }
+        ha.onService("switch", "turn_on") {
+            ha.setState(HEATER, "on")
+            null
+        }
         controller.requestHeating("test", 10.minutes)
         assertEquals("on", ha.stateOf(HEATER))
         assertEquals(110.0, ha.budget())
@@ -204,7 +207,10 @@ class WaterHeaterControllerTest {
 
     @Test
     fun `a turn-on that failed but happened is reverted when it shows up`() = heaterTest { _, controller ->
-        ha.onService("switch", "turn_on") { ha.setState(HEATER, "on"); throw refused() }
+        ha.onService("switch", "turn_on") {
+            ha.setState(HEATER, "on")
+            throw refused()
+        }
 
         assertFailsWith<HaCommandException> { controller.requestHeating("test", 10.minutes) }
         runCurrent()
@@ -256,7 +262,10 @@ class WaterHeaterControllerTest {
 
     @Test
     fun `a turn-on that is never answered does not hold up the controller`() = heaterTest { _, controller ->
-        ha.onService("switch", "turn_on") { ha.setState(HEATER, "on"); awaitCancellation() }
+        ha.onService("switch", "turn_on") {
+            ha.setState(HEATER, "on")
+            awaitCancellation()
+        }
 
         assertFailsWith<IOException> { controller.requestHeating("test", 10.minutes) }
         runCurrent()
@@ -269,7 +278,10 @@ class WaterHeaterControllerTest {
         controller.requestHeating("test", 10.minutes)
         ha.onService("switch", "turn_off") { awaitCancellation() }
         advanceTimeBy(10.minutes + 5.seconds)
-        ha.onService("switch", "turn_off") { ha.setState(HEATER, "off"); null }
+        ha.onService("switch", "turn_off") {
+            ha.setState(HEATER, "off")
+            null
+        }
 
         advanceTimeBy(20.seconds)
         assertEquals("off", ha.stateOf(HEATER))
@@ -281,7 +293,10 @@ class WaterHeaterControllerTest {
         controller.requestHeating("test", 10.minutes)
         ha.onService("switch", "turn_off") { throw refused() }
         advanceTimeBy(10.minutes + 1.seconds)
-        ha.onService("switch", "turn_off") { ha.setState(HEATER, "off"); null }
+        ha.onService("switch", "turn_off") {
+            ha.setState(HEATER, "off")
+            null
+        }
 
         hearth.stop()
         assertEquals("off", ha.stateOf(HEATER))
@@ -294,7 +309,10 @@ class WaterHeaterControllerTest {
         advanceTimeBy(10.minutes)
         assertEquals(1, offCalls().size)
 
-        ha.onService("switch", "turn_off") { ha.setState(HEATER, "off"); null }
+        ha.onService("switch", "turn_off") {
+            ha.setState(HEATER, "off")
+            null
+        }
         advanceTimeBy(1.minutes)
         assertEquals("off", ha.stateOf(HEATER))
     }
@@ -469,8 +487,7 @@ class ShowerHeatingTest {
 }
 
 class WaterHeaterSchedulesTest {
-    private fun scheduleTest(start: String, block: suspend HearthTestScope.(Home, WaterHeaterControl) -> Unit) =
-        heaterTest(start = Instant.parse(start), allApps = true, block = block)
+    private fun scheduleTest(start: String, block: suspend HearthTestScope.(Home, WaterHeaterControl) -> Unit) = heaterTest(start = Instant.parse(start), allApps = true, block = block)
 
     /** The hours of the day, sampled at half past, during which the heater is on. */
     private fun HearthTestScope.heatedHours(): List<Int> = (0..23).filter {
@@ -547,7 +564,10 @@ class WaterHeaterSchedulesTest {
     fun `a failed start is retried`() = scheduleTest("2026-01-06T08:59:00Z") { _, _ ->
         ha.onService("switch", "turn_on") { throw refused() }
         advanceTimeBy(1.minutes + 5.seconds)
-        ha.onService("switch", "turn_on") { ha.setState(HEATER, "on"); null }
+        ha.onService("switch", "turn_on") {
+            ha.setState(HEATER, "on")
+            null
+        }
         advanceTimeBy(10.seconds)
         assertEquals("on", ha.stateOf(HEATER))
         advanceTimeBy(1.hours)

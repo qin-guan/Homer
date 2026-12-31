@@ -1,13 +1,12 @@
 package io.github.qin_guan.homer.dashboard.web
 
+import io.github.qin_guan.homer.Metrics
 import io.github.qin_guan.homer.dashboard.DashboardAction
 import io.github.qin_guan.homer.dashboard.DashboardState
 import io.github.qin_guan.homer.dashboard.DashboardView
 import io.github.qin_guan.homer.dashboard.DemoScenarios
 import io.github.qin_guan.homer.dashboard.toLocal
 import io.github.qin_guan.homer.dashboard.web.Assets.assets
-import io.github.qin_guan.homer.Metrics
-import io.opentelemetry.instrumentation.ktor.v3_0.KtorServerTelemetry
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.Application
@@ -25,6 +24,7 @@ import io.ktor.server.sse.SSE
 import io.ktor.server.sse.heartbeat
 import io.ktor.server.sse.sse
 import io.ktor.sse.ServerSentEvent
+import io.opentelemetry.instrumentation.ktor.v3_0.KtorServerTelemetry
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -62,8 +62,7 @@ class DashboardSource(
     internal fun current(call: ApplicationCall): String = render(view(call.scenario).value, call)
 
     /** The page's content, now and whenever it changes. */
-    internal fun updates(call: ApplicationCall): Flow<String> =
-        combine(view(call.scenario), every(REFRESH_INTERVAL)) { view, _ -> render(view, call) }.distinctUntilChanged()
+    internal fun updates(call: ApplicationCall): Flow<String> = combine(view(call.scenario), every(REFRESH_INTERVAL)) { view, _ -> render(view, call) }.distinctUntilChanged()
 
     private val ApplicationCall.scenario: String? get() = request.queryParameters["demo"]
 
@@ -81,8 +80,7 @@ class DashboardSource(
     }
 
     companion object {
-        fun live(clock: Clock, state: DashboardState, run: suspend (DashboardAction) -> Boolean) =
-            DashboardSource(clock, demo = false, { state.view }, run)
+        fun live(clock: Clock, state: DashboardState, run: suspend (DashboardAction) -> Boolean) = DashboardSource(clock, demo = false, { state.view }, run)
 
         /** Sample homes instead of the real one, such as `?demo=evening`. Actions other than dismissing do nothing. */
         fun demo(clock: Clock = Clock.System): DashboardSource {

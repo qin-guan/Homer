@@ -70,9 +70,8 @@ data class WeatherInfo(
     val isRaining: Boolean get() = WeatherText.isRainy(code)
 
     /** Highest chance of rain, in percent, among the forecast hours that start within [window]. */
-    fun rainChanceWithin(now: LocalDateTime, window: Duration): Int =
-        hours.filter { it.time >= now - 1.hours && it.time < now + window }
-            .maxOfOrNull { it.precipitationProbability ?: 0 } ?: 0
+    fun rainChanceWithin(now: LocalDateTime, window: Duration): Int = hours.filter { it.time >= now - 1.hours && it.time < now + window }
+        .maxOfOrNull { it.precipitationProbability ?: 0 } ?: 0
 }
 
 data class HourForecast(
@@ -200,5 +199,4 @@ internal operator fun LocalDateTime.plus(duration: Duration): LocalDateTime = pl
 internal operator fun LocalDateTime.minus(duration: Duration): LocalDateTime = minus(duration.toJavaDuration())
 
 /** The time from [earlier] to this, negative if this comes first. */
-internal infix fun LocalDateTime.since(earlier: LocalDateTime): Duration =
-    java.time.Duration.between(earlier, this).toKotlinDuration()
+internal infix fun LocalDateTime.since(earlier: LocalDateTime): Duration = java.time.Duration.between(earlier, this).toKotlinDuration()

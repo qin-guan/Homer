@@ -16,12 +16,10 @@ import kotlin.time.toKotlinInstant
 private val log = LoggerFactory.getLogger("io.github.qin_guan.homer.apps.waterheater.WaterHeaterSchedules")
 
 /** Temporary: heats the water at fixed times every day. To end it, remove it and its registration. */
-suspend fun HearthApp.waterHeaterSchedule(home: Home) =
-    heatForAnHour(home, listOf(9, 17, 20, 22).map { HeatingHour(it) })
+suspend fun HearthApp.waterHeaterSchedule(home: Home) = heatForAnHour(home, listOf(9, 17, 20, 22).map { HeatingHour(it) })
 
 /** Heats the water from midnight to 01:00 every Monday. */
-suspend fun HearthApp.waterHeaterWeeklyHeating(home: Home) =
-    heatForAnHour(home, listOf(HeatingHour(0, DayOfWeek.MONDAY)))
+suspend fun HearthApp.waterHeaterWeeklyHeating(home: Home) = heatForAnHour(home, listOf(HeatingHour(0, DayOfWeek.MONDAY)))
 
 /** The hour of the day starting at [hour], every day or only on [day]. */
 private class HeatingHour(val hour: Int, val day: DayOfWeek? = null) {

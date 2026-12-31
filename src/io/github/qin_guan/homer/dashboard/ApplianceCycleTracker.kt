@@ -32,6 +32,7 @@ class ApplianceCycleTracker(
     fun update(now: LocalDateTime, watts: Double?) {
         when {
             watts == null -> return
+
             watts >= runningWatts -> {
                 belowSince = null
                 val since = aboveSince ?: now.also { aboveSince = it }
@@ -41,11 +42,13 @@ class ApplianceCycleTracker(
                     finishedAt = null
                 }
             }
+
             // Standby-ish draw between the thresholds, as in a soak: neither starting nor finishing.
             watts >= idleWatts -> {
                 aboveSince = null
                 belowSince = null
             }
+
             else -> {
                 aboveSince = null
                 val since = belowSince ?: now.also { belowSince = it }

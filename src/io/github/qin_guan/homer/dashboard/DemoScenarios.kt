@@ -35,9 +35,8 @@ object DemoScenarios {
         }
     }
 
-    private fun nextWeekday(date: LocalDate): LocalDate =
-        generateSequence(date) { it.plusDays(1) }
-            .first { it.dayOfWeek != DayOfWeek.SATURDAY && it.dayOfWeek != DayOfWeek.SUNDAY }
+    private fun nextWeekday(date: LocalDate): LocalDate = generateSequence(date) { it.plusDays(1) }
+        .first { it.dayOfWeek != DayOfWeek.SATURDAY && it.dayOfWeek != DayOfWeek.SUNDAY }
 
     private fun morning(now: LocalDateTime, at: Instant) = base(now, DayPhase.Morning, at).copy(
         weather = weather(now, code = 1, temperature = 27.6, rain = listOf(5, 10, 10, 20, 25, 30, 30, 40)),
@@ -53,7 +52,12 @@ object DemoScenarios {
         weather = weather(now, code = 3, temperature = 29.1, rain = listOf(35, 65, 85, 90, 70, 40, 20, 10)),
         appliances = listOf(
             ApplianceInfo(
-                ApplianceKind.WashingMachine, "洗衣机", ApplianceStatus.Finished, now - 78.minutes, now - 18.minutes, 0.0,
+                ApplianceKind.WashingMachine,
+                "洗衣机",
+                ApplianceStatus.Finished,
+                now - 78.minutes,
+                now - 18.minutes,
+                0.0,
             ),
             ApplianceInfo(ApplianceKind.Dishwasher, "洗碗机", ApplianceStatus.Idle, null, null, 0.0),
         ),
@@ -93,12 +97,17 @@ object DemoScenarios {
         weather = weather(now, code = 0, temperature = 26.4, rain = listOf(0, 0, 5, 5, 0, 0, 0, 0), isDay = false),
         rooms = rooms(now, occupied = emptySet(), vacantMinutes = 20),
         devices = devices(
-            now, "light.living_room_kdk", "switch.dining_table_lights", "switch.balcony_lights",
-            "climate.daikinap59921", "climate.daikinap79207",
+            now,
+            "light.living_room_kdk",
+            "switch.dining_table_lights",
+            "switch.balcony_lights",
+            "climate.daikinap59921",
+            "climate.daikinap79207",
         ),
         energy = energy(
             EnergyPart(
-                EnergyPart.AIRCONS, 1240.0,
+                EnergyPart.AIRCONS,
+                1240.0,
                 listOf(
                     EnergyDevice("客厅空调一", 760.0, "climate.daikinap59921"),
                     EnergyDevice("主卧空调", 480.0, "climate.daikinap79207"),
@@ -125,7 +134,9 @@ object DemoScenarios {
         indoor = IndoorClimate(30.4, 71.0),
         frontDoor = DoorInfo(true, now - 3.minutes),
         people = people(
-            now, home = setOf("person.qin_guan", "person.qin_bo", "person.guan_xiuji"), arrived = "person.qin_bo",
+            now,
+            home = setOf("person.qin_guan", "person.qin_bo", "person.guan_xiuji"),
+            arrived = "person.qin_bo",
         ),
         lowBatteries = listOf(LowBatteryInfo("前门传感器", 9.0), LowBatteryInfo("窗帘二", 12.0)),
     )
@@ -146,7 +157,13 @@ object DemoScenarios {
             toggle("fan.living_room_kdk", "风扇", "fa-fan", Tint.Mint, on = true),
             QuickToggle("blinds", "窗帘", "blinds", QuickToggleKind.Blinds, false, true, Tint.Sky, "全开"),
             QuickToggle(
-                "water-heater", "热水器", "fa-fire-flame-curved", QuickToggleKind.WaterHeater, false, true, Tint.Ember,
+                "water-heater",
+                "热水器",
+                "fa-fire-flame-curved",
+                QuickToggleKind.WaterHeater,
+                false,
+                true,
+                Tint.Ember,
                 "12 分钟",
             ),
         ),
@@ -167,17 +184,32 @@ object DemoScenarios {
     )
 
     private fun toggle(
-        key: String, label: String, icon: String, tint: Tint, on: Boolean = false, detail: String? = null,
+        key: String,
+        label: String,
+        icon: String,
+        tint: Tint,
+        on: Boolean = false,
+        detail: String? = null,
     ) = QuickToggle(key, label, icon, QuickToggleKind.Toggle, on, available = true, tint, detail)
 
     private fun energy(vararg parts: EnergyPart) = EnergyInfo(parts.sumOf { it.watts }, parts.toList())
 
     private fun weather(
-        now: LocalDateTime, code: Int, temperature: Double, rain: List<Int>, isDay: Boolean = true,
+        now: LocalDateTime,
+        code: Int,
+        temperature: Double,
+        rain: List<Int>,
+        isDay: Boolean = true,
     ): WeatherInfo {
         val hourStart = now.truncatedTo(ChronoUnit.HOURS)
         val hours = rain.mapIndexed { i, chance ->
-            val hourCode = if (chance >= 60) 63 else if (chance >= 40) 80 else code
+            val hourCode = if (chance >= 60) {
+                63
+            } else if (chance >= 40) {
+                80
+            } else {
+                code
+            }
             HourForecast(hourStart.plusHours(i.toLong()), round(temperature - i * 0.4), chance, hourCode)
         }
         return WeatherInfo(temperature, round(temperature + 4), 74.0, code, isDay, hours)

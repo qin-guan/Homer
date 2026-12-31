@@ -23,12 +23,21 @@ class AirconTest {
         ha.setState("climate.daikinap16703", "cool")
         runCurrent()
 
-        assertEquals(26.0, assertServiceCalled("climate", "set_temperature", "climate.daikinap16703").data
-            .getValue("temperature").jsonPrimitive.content.toDouble())
-        assertEquals("auto", assertServiceCalled("climate", "set_fan_mode", "climate.daikinap16703").data
-            .getValue("fan_mode").jsonPrimitive.content)
-        assertEquals("eco", assertServiceCalled("climate", "set_preset_mode", "climate.daikinap16703").data
-            .getValue("preset_mode").jsonPrimitive.content)
+        assertEquals(
+            26.0,
+            assertServiceCalled("climate", "set_temperature", "climate.daikinap16703").data
+                .getValue("temperature").jsonPrimitive.content.toDouble(),
+        )
+        assertEquals(
+            "auto",
+            assertServiceCalled("climate", "set_fan_mode", "climate.daikinap16703").data
+                .getValue("fan_mode").jsonPrimitive.content,
+        )
+        assertEquals(
+            "eco",
+            assertServiceCalled("climate", "set_preset_mode", "climate.daikinap16703").data
+                .getValue("preset_mode").jsonPrimitive.content,
+        )
     }
 
     @Test
@@ -61,7 +70,10 @@ class AirconTest {
     @Test
     fun `notifies when the last aircon starts and all six are running`() = runHearthTest(
         configure = { app("suspicious-aircon-usage") { suspiciousAirconUsage() } },
-        given = { AIRCONS.forEach { setState(it, "cool") }; setState(AIRCONS.last(), "off") },
+        given = {
+            AIRCONS.forEach { setState(it, "cool") }
+            setState(AIRCONS.last(), "off")
+        },
     ) {
         ha.setState(AIRCONS.last(), "dry")
         runCurrent()

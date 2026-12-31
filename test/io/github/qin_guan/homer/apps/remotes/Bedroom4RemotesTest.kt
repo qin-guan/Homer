@@ -24,8 +24,7 @@ class Bedroom4RemotesTest {
         block = block,
     )
 
-    private fun HearthTestScope.commands() =
-        serviceCalls("remote", "send_command").map { it.data["command"] to it.data["device"] }
+    private fun HearthTestScope.commands() = serviceCalls("remote", "send_command").map { it.data["command"] to it.data["device"] }
 
     private fun sent(command: String) = JsonPrimitive(command) to JsonPrimitive("Bedroom 4 Fanco")
 

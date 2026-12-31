@@ -31,8 +31,14 @@ class DiningTableTest {
     fun `presence for 45 seconds powers the plug and queues the Dyson command`() {
         lateinit var home: Home
         runHearthTest(
-            configure = { home = Home(clock, noRain()); app("dyson-fan") { dysonFan(home) } },
-            given = { setState(DINING, "off"); setState(NEAR, "off") },
+            configure = {
+                home = Home(clock, noRain())
+                app("dyson-fan") { dysonFan(home) }
+            },
+            given = {
+                setState(DINING, "off")
+                setState(NEAR, "off")
+            },
         ) {
             ha.clearServiceCalls()
             ha.setState(NEAR, "on")
@@ -47,8 +53,14 @@ class DiningTableTest {
     @Test
     fun `an empty room power cycles the plug, which comes back on even if turning it off failed or someone returns`() {
         runHearthTest(
-            configure = { val home = Home(clock, noRain()); app("dyson-fan") { dysonFan(home) } },
-            given = { setState(DINING, "on"); setState(NEAR, "on") },
+            configure = {
+                val home = Home(clock, noRain())
+                app("dyson-fan") { dysonFan(home) }
+            },
+            given = {
+                setState(DINING, "on")
+                setState(NEAR, "on")
+            },
         ) {
             ha.onService("switch", "turn_off") { throw HaCommandException("failed", "no") }
             ha.setState(DINING, "off")
@@ -66,8 +78,14 @@ class DiningTableTest {
 
     @Test
     fun `the plug stays on while another zone still sees someone`() = runHearthTest(
-        configure = { val home = Home(clock, noRain()); app("dyson-fan") { dysonFan(home) } },
-        given = { setState(DINING, "on"); setState(NEAR, "on") },
+        configure = {
+            val home = Home(clock, noRain())
+            app("dyson-fan") { dysonFan(home) }
+        },
+        given = {
+            setState(DINING, "on")
+            setState(NEAR, "on")
+        },
     ) {
         ha.setState(DINING, "off")
         advanceTimeBy(5.minutes)

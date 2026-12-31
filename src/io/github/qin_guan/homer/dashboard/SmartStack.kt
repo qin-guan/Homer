@@ -13,8 +13,23 @@ import kotlin.time.Duration.Companion.minutes
 
 /** Cards with the same score are shown in this order. */
 enum class CardKind {
-    Rain, Bus, Bathroom, WaterHeater, Laundry, Dishwasher, LeftOn, Climate, ClimateSuggestion, FrontDoor, Energy,
-    Bedtime, NowPlaying, Maintenance, Dehumidifier, Arrival, Forecast,
+    Rain,
+    Bus,
+    Bathroom,
+    WaterHeater,
+    Laundry,
+    Dishwasher,
+    LeftOn,
+    Climate,
+    ClimateSuggestion,
+    FrontDoor,
+    Energy,
+    Bedtime,
+    NowPlaying,
+    Maintenance,
+    Dehumidifier,
+    Arrival,
+    Forecast,
 }
 
 /** @property cells Grid cells covered on a 4 × 2 page: small 1 × 1, medium 2 × 1, large 2 × 2. */
@@ -138,9 +153,11 @@ object SmartStack {
             for ((i, card) in page.withIndex()) {
                 val larger = when (card.size) {
                     CardSize.Small -> CardSize.Medium
+
                     CardSize.Medium -> CardSize.Large.takeIf {
                         card.kind in CAN_BE_LARGE && page.count { it.size == CardSize.Large } < 2
                     }
+
                     CardSize.Large -> null
                 } ?: continue
                 if (larger.cells - card.size.cells > page.freeCells) continue
@@ -150,8 +167,7 @@ object SmartStack {
         } while (grew)
     }
 
-    private fun HomeSnapshot.isBetween(fromHour: Int, fromMinute: Int, toHour: Int, toMinute: Int): Boolean =
-        now.toLocalTime().isBetween(LocalTime.of(fromHour, fromMinute), LocalTime.of(toHour, toMinute))
+    private fun HomeSnapshot.isBetween(fromHour: Int, fromMinute: Int, toHour: Int, toMinute: Int): Boolean = now.toLocalTime().isBetween(LocalTime.of(fromHour, fromMinute), LocalTime.of(toHour, toMinute))
 
     private fun rain(home: HomeSnapshot): SmartCard? {
         val weather = home.weather ?: return null
@@ -207,8 +223,7 @@ object SmartStack {
     }
 
     private fun waterHeater(home: HomeSnapshot): SmartCard {
-        fun card(score: Int, size: CardSize, reason: String? = null) =
-            SmartCard("water-heater", CardKind.WaterHeater, score, size, reason)
+        fun card(score: Int, size: CardSize, reason: String? = null) = SmartCard("water-heater", CardKind.WaterHeater, score, size, reason)
 
         val inventory = home.waterHeater.inventoryMinutes
         return when {
@@ -311,10 +326,17 @@ object SmartStack {
         return when {
             home.frontDoor.open && since >= 1.minutes ->
                 SmartCard("door-open", CardKind.FrontDoor, 90, CardSize.Medium, "前门没关")
+
             home.frontDoor.open -> SmartCard("door-opening", CardKind.FrontDoor, 45, CardSize.Small)
+
             since <= 5.minutes -> SmartCard(
-                "door:${SECOND.format(changed)}", CardKind.FrontDoor, 40, CardSize.Small, dismissFor = 10.minutes,
+                "door:${SECOND.format(changed)}",
+                CardKind.FrontDoor,
+                40,
+                CardSize.Small,
+                dismissFor = 10.minutes,
             )
+
             else -> null
         }
     }
@@ -364,7 +386,11 @@ object SmartStack {
     private fun dehumidifier(home: HomeSnapshot): SmartCard? {
         val at = home.dehumidifierTankFullAt?.takeIf { home.now since it <= 12.hours } ?: return null
         return SmartCard(
-            "dehumidifier:${MINUTE.format(at)}", CardKind.Dehumidifier, 56, CardSize.Small, "除湿机已停机",
+            "dehumidifier:${MINUTE.format(at)}",
+            CardKind.Dehumidifier,
+            56,
+            CardSize.Small,
+            "除湿机已停机",
             dismissFor = 12.hours,
         )
     }

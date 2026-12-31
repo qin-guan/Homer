@@ -24,6 +24,9 @@ jobs:
         key: kotlin-${{ runner.os }}-${{ hashFiles('kotlin', 'module.yaml') }}
         restore-keys: kotlin-${{ runner.os }}-
 
+    - name: Check Kotlin formatting
+      run: ./ktlint
+
     - name: Build
       run: ./kotlin build
 

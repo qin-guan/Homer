@@ -16,17 +16,18 @@ import kotlin.time.Duration.Companion.seconds
 private const val STATE = "input_text.balcony_blinds_state"
 private const val MID_CONTACT = "binary_sensor.balcony_blind_1_mid_contact_contact"
 
-private fun HearthTestScope.remoteCommands() =
-    serviceCalls("remote", "send_command").map { it.data.getValue("command").jsonPrimitive.content }
+private fun HearthTestScope.remoteCommands() = serviceCalls("remote", "send_command").map { it.data.getValue("command").jsonPrimitive.content }
 
-private fun HearthTestScope.savedPositions() =
-    serviceCalls("input_text", "set_value").last().data.getValue("value").jsonPrimitive.content
+private fun HearthTestScope.savedPositions() = serviceCalls("input_text", "set_value").last().data.getValue("value").jsonPrimitive.content
 
 class BlindsTest {
     private lateinit var home: Home
 
     private fun blindsTest(block: suspend HearthTestScope.() -> Unit) = runHearthTest(
-        configure = { home = Home(clock, noRain()); app("blinds") { blinds(home) } },
+        configure = {
+            home = Home(clock, noRain())
+            app("blinds") { blinds(home) }
+        },
         given = { setState(STATE, "[0, 0, 0]") },
         block = block,
     )
@@ -54,7 +55,10 @@ class BlindsTest {
 
     @Test
     fun `starts from the saved positions`() = runHearthTest(
-        configure = { home = Home(clock, noRain()); app("blinds") { blinds(home) } },
+        configure = {
+            home = Home(clock, noRain())
+            app("blinds") { blinds(home) }
+        },
         given = { setState(STATE, "[3.0, 0.0, 1.0]") },
     ) {
         home.blindCommands.send(BlindCommand.GoTo(listOf(0, 2), 2.0))

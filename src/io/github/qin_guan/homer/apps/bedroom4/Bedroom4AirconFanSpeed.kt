@@ -22,6 +22,7 @@ suspend fun HearthApp.bedroom4AirconFanSpeed() {
                 fanSpeed.setValue(FAN_STEP * 5)
                 schedule.runIn(5.minutes) { fanSpeed.setValue(FAN_STEP) }
             }
+
             change.new.isOff -> schedule.runIn(2.hours) { fanSpeed.setValue(FAN_STEP * 2) }
         }
     }

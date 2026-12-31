@@ -8,8 +8,8 @@ import kotlinx.serialization.json.put
 import java.time.LocalTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 
 private const val SENSOR = "binary_sensor.presence_sensor_fp2_b4c4_presence_sensor_6"
 private const val RIGHT = "switch.kitchen_lights_right"
@@ -34,7 +34,10 @@ class KitchenTest {
 
     @Test
     fun `presence turns the lights on and leaving turns them all off after a minute`() = runHearthTest(
-        configure = { val home = Home(clock, noRain()); app("kitchen-lights") { kitchenLights(home) } },
+        configure = {
+            val home = Home(clock, noRain())
+            app("kitchen-lights") { kitchenLights(home) }
+        },
         given = { setState(SENSOR, "off") },
     ) {
         assertServiceCalled("switch", "turn_off") // nobody is there at start
@@ -53,7 +56,10 @@ class KitchenTest {
 
     @Test
     fun `lights stay on when presence returns within the minute`() = runHearthTest(
-        configure = { val home = Home(clock, noRain()); app("kitchen-lights") { kitchenLights(home) } },
+        configure = {
+            val home = Home(clock, noRain())
+            app("kitchen-lights") { kitchenLights(home) }
+        },
         given = { setState(SENSOR, "on") },
     ) {
         ha.setState(SENSOR, "off")

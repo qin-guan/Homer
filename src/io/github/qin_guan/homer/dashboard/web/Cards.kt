@@ -234,18 +234,36 @@ private fun FlowContent.waterHeater() {
     val heater = scope.home.waterHeater
     val turnOffAt = heater.turnOffAt.takeIf { heater.on }
     widget("热水器", "fa-fire-flame-curved", "orange", heater.status.takeUnless { scope.small }, opens = Sheet.WaterHeater) {
-        val layout = if (scope.small) "is-small" else if (scope.large) "is-large" else ""
+        val layout = if (scope.small) {
+            "is-small"
+        } else if (scope.large) {
+            "is-large"
+        } else {
+            ""
+        }
         div("hrow heater-row $layout") {
-            heaterGauge(heater, if (scope.large) 176 else if (scope.small) 92 else 100, "分钟")
-            if (!scope.small) div("grow") {
-                if (turnOffAt != null) {
-                    countdown("big num", turnOffAt)
-                    div("sub") { +"后自动关闭" }
+            heaterGauge(
+                heater,
+                if (scope.large) {
+                    176
+                } else if (scope.small) {
+                    92
                 } else {
-                    div("headline") { +heater.status }
-                    div("sub") { +"水箱约有 ${Format.whole(heater.inventoryMinutes)} 分钟热水" }
-                    if (scope.large && heater.budgetLeftMinutes != null) {
-                        div("sub muted") { +"今天还能加热 ${Format.whole(heater.budgetLeftMinutes)} 分钟" }
+                    100
+                },
+                "分钟",
+            )
+            if (!scope.small) {
+                div("grow") {
+                    if (turnOffAt != null) {
+                        countdown("big num", turnOffAt)
+                        div("sub") { +"后自动关闭" }
+                    } else {
+                        div("headline") { +heater.status }
+                        div("sub") { +"水箱约有 ${Format.whole(heater.inventoryMinutes)} 分钟热水" }
+                        if (scope.large && heater.budgetLeftMinutes != null) {
+                            div("sub muted") { +"今天还能加热 ${Format.whole(heater.budgetLeftMinutes)} 分钟" }
+                        }
                     }
                 }
             }
@@ -256,15 +274,20 @@ private fun FlowContent.waterHeater() {
             } else {
                 div("sub is-center") { +heater.status }
             }
-            heater.on -> if (scope.large) div("actions") {
-                actionButton("gbtn destructive wide", DashboardAction.StopWaterHeater, "fa-stop", "停止加热")
+
+            heater.on -> if (scope.large) {
+                div("actions") {
+                    actionButton("gbtn destructive wide", DashboardAction.StopWaterHeater, "fa-stop", "停止加热")
+                }
             }
+
             scope.large -> div("actions") {
                 // Three side by side only fit without the symbol.
                 for (minutes in listOf(5, 10, 15)) {
                     actionButton("gbtn wide", DashboardAction.HeatWater(minutes), label = "$minutes 分钟")
                 }
             }
+
             heater.inventoryMinutes < 8 -> div("actions") {
                 actionButton("gbtn primary wide", DashboardAction.HeatWater(10), "fa-fire-flame-curved", "10 分钟")
             }
@@ -273,24 +296,23 @@ private fun FlowContent.waterHeater() {
 }
 
 /** How much hot water is left, as a circle: cyan while idle, orange while heating. */
-internal fun FlowContent.heaterGauge(heater: WaterHeaterInfo, size: Int, unit: String) =
-    div("ring ${if (heater.on) "" else "cool"}") {
-        css("--size" to "${size}px")
-        val circumference = 2 * PI * 42
-        val offset = circumference * (1 - heater.inventoryFraction)
-        unsafe {
-            raw(
-                """<svg viewBox="0 0 100 100" aria-hidden="true">""" +
-                    """<circle class="ring__track" cx="50" cy="50" r="42" stroke-width="10"/>""" +
-                    """<circle class="ring__value" cx="50" cy="50" r="42" stroke-width="10" """ +
-                    """stroke-dasharray="${Format.css(circumference)}" stroke-dashoffset="${Format.css(offset)}"/></svg>""",
-            )
-        }
-        div("ring__center") {
-            span("ring__value-text num") { +Format.whole(heater.inventoryMinutes) }
-            span("ring__unit") { +unit }
-        }
+internal fun FlowContent.heaterGauge(heater: WaterHeaterInfo, size: Int, unit: String) = div("ring ${if (heater.on) "" else "cool"}") {
+    css("--size" to "${size}px")
+    val circumference = 2 * PI * 42
+    val offset = circumference * (1 - heater.inventoryFraction)
+    unsafe {
+        raw(
+            """<svg viewBox="0 0 100 100" aria-hidden="true">""" +
+                """<circle class="ring__track" cx="50" cy="50" r="42" stroke-width="10"/>""" +
+                """<circle class="ring__value" cx="50" cy="50" r="42" stroke-width="10" """ +
+                """stroke-dasharray="${Format.css(circumference)}" stroke-dashoffset="${Format.css(offset)}"/></svg>""",
+        )
     }
+    div("ring__center") {
+        span("ring__value-text num") { +Format.whole(heater.inventoryMinutes) }
+        span("ring__unit") { +unit }
+    }
+}
 
 context(scope: CardScope)
 private fun FlowContent.appliance(kind: ApplianceKind) {
@@ -320,15 +342,19 @@ private fun FlowContent.appliance(kind: ApplianceKind) {
                 +" · 洗了 ${Format.duration(finishedAt since appliance.startedAt)}"
             }
         }
-        if (!scope.small) div("actions") {
-            if (washer) {
-                val on = scope.home.laundryMode
-                actionButton(
-                    "gbtn wide ${if (on) "selected" else ""}", DashboardAction.SetLaundryMode(!on), "fa-wind",
-                    if (on) "晾衣模式已开" else "开晾衣模式",
-                )
+        if (!scope.small) {
+            div("actions") {
+                if (washer) {
+                    val on = scope.home.laundryMode
+                    actionButton(
+                        "gbtn wide ${if (on) "selected" else ""}",
+                        DashboardAction.SetLaundryMode(!on),
+                        "fa-wind",
+                        if (on) "晾衣模式已开" else "开晾衣模式",
+                    )
+                }
+                actionButton("gbtn ${if (washer) "" else "wide"}", scope.dismiss, label = "知道了")
             }
-            actionButton("gbtn ${if (washer) "" else "wide"}", scope.dismiss, label = "知道了")
         }
     }
 }
@@ -389,25 +415,24 @@ internal fun airconState(aircon: DeviceInfo): String {
 }
 
 context(scope: CardScope)
-private fun FlowContent.climateSuggestion() =
-    widget("客厅有点热", "fa-temperature-high", "orange", showReason = false) {
-        div("hrow") {
-            div("big num") { +Format.temperature(scope.home.indoor.temperature) }
-            div("sub") {
-                +"现在客厅有人"
-                scope.home.indoor.humidity?.let {
-                    br
-                    +"湿度 ${Format.whole(it)}%"
-                }
+private fun FlowContent.climateSuggestion() = widget("客厅有点热", "fa-temperature-high", "orange", showReason = false) {
+    div("hrow") {
+        div("big num") { +Format.temperature(scope.home.indoor.temperature) }
+        div("sub") {
+            +"现在客厅有人"
+            scope.home.indoor.humidity?.let {
+                br
+                +"湿度 ${Format.whole(it)}%"
             }
-        }
-        div("actions") {
-            scope.devices.firstOrNull()?.let {
-                actionButton("gbtn primary wide", DashboardAction.TurnOnAircon(it.entityId), "fa-snowflake", "开${it.name}")
-            }
-            actionButton("gbtn", scope.dismiss, label = "不用")
         }
     }
+    div("actions") {
+        scope.devices.firstOrNull()?.let {
+            actionButton("gbtn primary wide", DashboardAction.TurnOnAircon(it.entityId), "fa-snowflake", "开${it.name}")
+        }
+        actionButton("gbtn", scope.dismiss, label = "不用")
+    }
+}
 
 context(scope: CardScope)
 private fun FlowContent.frontDoor() {
@@ -472,8 +497,7 @@ internal fun FlowContent.energyMeter(energy: EnergyInfo) = div("meter") {
     }
 }
 
-internal fun cssShare(watts: Double, energy: EnergyInfo): String =
-    "${Format.css(watts / energy.totalWatts.coerceAtLeast(1.0) * 100)}%"
+internal fun cssShare(watts: Double, energy: EnergyInfo): String = "${Format.css(watts / energy.totalWatts.coerceAtLeast(1.0) * 100)}%"
 
 context(scope: CardScope)
 private fun FlowContent.bedtime() {
@@ -517,7 +541,10 @@ private fun FlowContent.nowPlaying() {
         }
         div("actions is-middle") {
             actionButton(
-                "rbtn primary", DashboardAction.MediaPlayPause, if (media.isPlaying) "fa-pause" else "fa-play", label = "",
+                "rbtn primary",
+                DashboardAction.MediaPlayPause,
+                if (media.isPlaying) "fa-pause" else "fa-play",
+                label = "",
             )
             actionButton("rbtn", DashboardAction.MediaNext, "fa-forward", label = "")
         }
@@ -580,9 +607,21 @@ private fun FlowContent.forecast() {
                 }
             }
         }
-        if (scope.large) div("hero__facts is-centered") {
-            weather.feelsLike?.let { span("fact") { icon("fa-temperature-half"); +"体感 ${Format.whole(it)}°" } }
-            weather.humidity?.let { span("fact") { icon("fa-droplet"); +"湿度 ${Format.whole(it)}%" } }
+        if (scope.large) {
+            div("hero__facts is-centered") {
+                weather.feelsLike?.let {
+                    span("fact") {
+                        icon("fa-temperature-half")
+                        +"体感 ${Format.whole(it)}°"
+                    }
+                }
+                weather.humidity?.let {
+                    span("fact") {
+                        icon("fa-droplet")
+                        +"湿度 ${Format.whole(it)}%"
+                    }
+                }
+            }
         }
     }
 }
@@ -598,7 +637,11 @@ internal fun FlowContent.turnOffButton(device: DeviceInfo) = actionButton("mini"
 private fun FlowContent.glyph(icon: String) = i("glyph fa-solid $icon") {}
 
 private fun FlowContent.listRow(
-    icon: String, title: String, sub: String?, on: Boolean = false, trailing: DIV.() -> Unit = {},
+    icon: String,
+    title: String,
+    sub: String?,
+    on: Boolean = false,
+    trailing: DIV.() -> Unit = {},
 ) = div("list__row") {
     span("list__icon ${if (on) "on" else ""}") { icon(icon) }
     span("list__text") {
