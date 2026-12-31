@@ -57,20 +57,18 @@ class OccupancyTest {
     }
 
     @Test
-    fun `presence ends when the door changed after the last presence and motion started near it`() =
-        test(lastPresence = START - 60.seconds) {
-            ha.setState(MOTION, "off")
-            runCurrent()
-            assertServiceCalled("input_boolean", "turn_off", PRESENCE)
-        }
+    fun `presence ends when the door changed after the last presence and motion started near it`() = test(lastPresence = START - 60.seconds) {
+        ha.setState(MOTION, "off")
+        runCurrent()
+        assertServiceCalled("input_boolean", "turn_off", PRESENCE)
+    }
 
     @Test
-    fun `presence stays when someone was seen after the door last changed`() =
-        test(lastPresence = START + 10.seconds) {
-            ha.setState(MOTION, "off")
-            runCurrent()
-            assertServiceNotCalled("input_boolean", "turn_off")
-        }
+    fun `presence stays when someone was seen after the door last changed`() = test(lastPresence = START + 10.seconds) {
+        ha.setState(MOTION, "off")
+        runCurrent()
+        assertServiceNotCalled("input_boolean", "turn_off")
+    }
 
     @Test
     fun `presence ends when the door is not closed`() = test(door = "on", lastPresence = START + 10.seconds) {

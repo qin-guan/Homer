@@ -15,7 +15,10 @@ class LivingRoomRemoteTest {
     fun `commands go out four seconds apart and a failure does not end the loop`() {
         lateinit var home: Home
         runHearthTest(
-            configure = { home = Home(clock, noRain()); app("living-room-remote") { livingRoomRemote(home) } },
+            configure = {
+                home = Home(clock, noRain())
+                app("living-room-remote") { livingRoomRemote(home) }
+            },
         ) {
             var attempts = 0
             ha.onService("remote", "send_command") { if (attempts++ == 0) throw HaCommandException("failed", "no") else null }

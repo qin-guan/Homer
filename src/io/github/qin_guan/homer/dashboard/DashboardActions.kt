@@ -24,18 +24,29 @@ class DashboardActions(private val hearth: Hearth, private val home: Home) {
         log.info("Dashboard: {}", action)
         return when (action) {
             is DashboardAction.Toggle -> toggle(action.key)
+
             is DashboardAction.TurnOnAircon -> turnOnAircon(action.device)
+
             is DashboardAction.TurnOff -> turnOff(action.devices)
+
             is DashboardAction.Dismiss -> home.dashboard.dismiss(action.card)
+
             is DashboardAction.SetLaundryMode -> done {
                 entities.inputBoolean.liangYiMoShi.run { if (action.on) turnOn() else turnOff() }
             }
+
             DashboardAction.MediaPlayPause -> media("media_play_pause")
+
             DashboardAction.MediaNext -> media("media_next_track")
+
             is DashboardAction.MoveBlinds -> moveBlinds(action)
+
             DashboardAction.StopBlinds -> done { home.blindCommands.send(BlindCommand.Stop(ALL_BLINDS)) }
+
             DashboardAction.CalibrateBlinds -> done { home.blindCommands.send(BlindCommand.Calibrate(ALL_BLINDS)) }
+
             is DashboardAction.HeatWater -> heatWater(action.minutes)
+
             DashboardAction.StopWaterHeater -> stopWaterHeater()
         }
     }

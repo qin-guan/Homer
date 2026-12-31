@@ -1,13 +1,13 @@
 package io.github.qin_guan.homer.apps
 
+import io.github.qin_guan.hearth.protocol.HaCommandException
 import io.github.qin_guan.hearth.test.HearthTestScope
 import io.github.qin_guan.hearth.test.runHearthTest
-import io.github.qin_guan.hearth.protocol.HaCommandException
 import io.github.qin_guan.homer.Home
-import io.github.qin_guan.homer.weatherOf
 import io.github.qin_guan.homer.apps.balcony.rainyDayBlindsPrompt
 import io.github.qin_guan.homer.apps.balcony.rainyNightCloseBlinds
 import io.github.qin_guan.homer.services.BlindCommand
+import io.github.qin_guan.homer.weatherOf
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonArray
@@ -27,8 +27,7 @@ private val PHONES = listOf(
     "mobile_app_qin_bos_iphone_16_pro_max",
 )
 
-private fun HearthTestScope.messages(phone: String) =
-    serviceCalls("notify", phone).map { it.data.getValue("message").jsonPrimitive.content }
+private fun HearthTestScope.messages(phone: String) = serviceCalls("notify", phone).map { it.data.getValue("message").jsonPrimitive.content }
 
 private fun action(actionName: String) = buildJsonObject { put("actionName", actionName) }
 
@@ -74,10 +73,9 @@ class RainyBlindsTest {
         PHONES.forEach { assertEquals(listOf("clear_notification"), messages(it)) }
     }
 
-    private fun HearthTestScope.answer(choice: String): String =
-        serviceCalls("notify", PHONES[1]).last().data.getValue("data").jsonObject.getValue("actions").jsonArray
-            .first { it.jsonObject.getValue("title").jsonPrimitive.content == choice }
-            .jsonObject.getValue("action").jsonPrimitive.content
+    private fun HearthTestScope.answer(choice: String): String = serviceCalls("notify", PHONES[1]).last().data.getValue("data").jsonObject.getValue("actions").jsonArray
+        .first { it.jsonObject.getValue("title").jsonPrimitive.content == choice }
+        .jsonObject.getValue("action").jsonPrimitive.content
 
     @Test
     fun `now closes the blinds straight away and says when`() = promptTest {

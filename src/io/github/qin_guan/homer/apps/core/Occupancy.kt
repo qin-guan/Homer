@@ -32,8 +32,7 @@ suspend fun HearthApp.occupancy(
     val motionIds = motionSensors.map { it.entityId }.toSet()
 
     // A missing contact sensor counts as a door that is not closed.
-    fun lastChanged(sensors: List<BinarySensorEntity>) =
-        sensors.maxOfOrNull { it.state?.lastChanged ?: Instant.DISTANT_PAST } ?: Instant.DISTANT_PAST
+    fun lastChanged(sensors: List<BinarySensorEntity>) = sensors.maxOfOrNull { it.state?.lastChanged ?: Instant.DISTANT_PAST } ?: Instant.DISTANT_PAST
 
     fun lastPresenceTime() = lastPresence.attributes?.timestamp?.let { Instant.fromEpochSeconds(it.toLong()) }
         ?: Instant.DISTANT_PAST

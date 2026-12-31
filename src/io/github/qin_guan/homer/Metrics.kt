@@ -3,18 +3,18 @@ package io.github.qin_guan.homer
 import io.github.qin_guan.hearth.app.HearthApp
 import io.github.qin_guan.homer.codegen.NumericSensorEntity
 import io.opentelemetry.api.OpenTelemetry
-import io.opentelemetry.instrumentation.logback.appender.v1_0.OpenTelemetryAppender
-import io.opentelemetry.instrumentation.runtimetelemetry.RuntimeTelemetry
-import io.opentelemetry.sdk.trace.data.DelegatingSpanData
-import io.opentelemetry.sdk.trace.data.SpanData
-import io.opentelemetry.sdk.trace.export.SpanExporter
 import io.opentelemetry.api.common.AttributeKey.stringKey
 import io.opentelemetry.api.common.Attributes
 import io.opentelemetry.api.metrics.DoubleHistogram
 import io.opentelemetry.api.metrics.LongCounter
 import io.opentelemetry.api.metrics.Meter
 import io.opentelemetry.api.metrics.ObservableDoubleMeasurement
+import io.opentelemetry.instrumentation.logback.appender.v1_0.OpenTelemetryAppender
+import io.opentelemetry.instrumentation.runtimetelemetry.RuntimeTelemetry
 import io.opentelemetry.sdk.autoconfigure.AutoConfiguredOpenTelemetrySdk
+import io.opentelemetry.sdk.trace.data.DelegatingSpanData
+import io.opentelemetry.sdk.trace.data.SpanData
+import io.opentelemetry.sdk.trace.export.SpanExporter
 import kotlin.time.Duration
 import kotlin.time.DurationUnit
 
@@ -78,20 +78,16 @@ object Metrics {
     }
 
     /** Counts an event that [automation] evaluated. */
-    fun automationEvent(automation: String): Unit =
-        automationEvents.add(1, Attributes.of(stringKey("automation"), automation))
+    fun automationEvent(automation: String): Unit = automationEvents.add(1, Attributes.of(stringKey("automation"), automation))
 
-    fun recordShower(duration: Duration, room: String): Unit =
-        showerDuration.record(duration.toDouble(DurationUnit.SECONDS), Attributes.of(stringKey("room"), room))
+    fun recordShower(duration: Duration, room: String): Unit = showerDuration.record(duration.toDouble(DurationUnit.SECONDS), Attributes.of(stringKey("room"), room))
 
-    fun recordWaterHeaterRun(duration: Duration): Unit =
-        waterHeaterRunDuration.record(duration.toDouble(DurationUnit.SECONDS))
+    fun recordWaterHeaterRun(duration: Duration): Unit = waterHeaterRunDuration.record(duration.toDouble(DurationUnit.SECONDS))
 
-    private fun durations(name: String, description: String): DoubleHistogram =
-        meter.histogramBuilder(name).setUnit("s").setDescription(description)
-            .setExplicitBucketBoundariesAdvice(
-                listOf(60.0, 120.0, 180.0, 300.0, 420.0, 600.0, 900.0, 1200.0, 1800.0),
-            ).build()
+    private fun durations(name: String, description: String): DoubleHistogram = meter.histogramBuilder(name).setUnit("s").setDescription(description)
+        .setExplicitBucketBoundariesAdvice(
+            listOf(60.0, 120.0, 180.0, 300.0, 420.0, 600.0, 900.0, 1200.0, 1800.0),
+        ).build()
 }
 
 /** Closes an observable instrument with this app, so that a restarted app does not report twice. */
@@ -108,17 +104,19 @@ val NumericSensorEntity.watts: Double?
 
 // The dashboard is authenticated by a query parameter. Never export it, including in exception messages.
 private class DashboardExporter(private val delegate: SpanExporter) : SpanExporter by delegate {
-    override fun export(spans: Collection<SpanData>) = delegate.export(spans.map { span ->
-        object : DelegatingSpanData(span) {
-            override fun getAttributes() = span.attributes.toBuilder()
-                .remove(stringKey("url.query"))
-                .remove(stringKey("url.full"))
-                .remove(stringKey("http.target"))
-                .remove(stringKey("http.url"))
-                .build()
+    override fun export(spans: Collection<SpanData>) = delegate.export(
+        spans.map { span ->
+            object : DelegatingSpanData(span) {
+                override fun getAttributes() = span.attributes.toBuilder()
+                    .remove(stringKey("url.query"))
+                    .remove(stringKey("url.full"))
+                    .remove(stringKey("http.target"))
+                    .remove(stringKey("http.url"))
+                    .build()
 
-            override fun getEvents() = span.events.filterNot { it.name == "exception" }
-            override fun getStatus() = io.opentelemetry.sdk.trace.data.StatusData.create(span.status.statusCode, "")
-        }
-    })
+                override fun getEvents() = span.events.filterNot { it.name == "exception" }
+                override fun getStatus() = io.opentelemetry.sdk.trace.data.StatusData.create(span.status.statusCode, "")
+            }
+        },
+    )
 }

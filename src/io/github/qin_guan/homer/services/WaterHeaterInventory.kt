@@ -66,7 +66,6 @@ class WaterHeaterInventory(private val clock: Clock) {
         val NightLockoutStart: LocalTime = LocalTime.of(0, 30)
         val NightLockoutEnd: LocalTime = LocalTime.of(5, 30)
 
-        fun recoveryDuration(stateOfChargeMinutes: Double, targetMinutes: Double = TargetMinutes): Duration =
-            (targetMinutes - stateOfChargeMinutes).coerceAtLeast(0.0).minutes
+        fun recoveryDuration(stateOfChargeMinutes: Double, targetMinutes: Double = TargetMinutes): Duration = (targetMinutes - stateOfChargeMinutes).coerceAtLeast(0.0).minutes
     }
 }

@@ -38,8 +38,10 @@ suspend fun HearthApp.presenceMetrics(
         } else if (motionSensors.all { it.state.isOff } && presence.state.isOn && timing == null) {
             timing = home.clock.now()
             log.info(
-                "Presence in {} shower was detected {} {}", room,
-                motionSensors.map { "${it.entityId}=${it.state?.state}" }, presence.state?.state,
+                "Presence in {} shower was detected {} {}",
+                room,
+                motionSensors.map { "${it.entityId}=${it.state?.state}" },
+                presence.state?.state,
             )
         }
     }

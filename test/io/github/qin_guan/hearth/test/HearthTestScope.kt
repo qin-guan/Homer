@@ -54,26 +54,23 @@ public class HearthTestScope internal constructor(
      *
      * @throws AssertionError if that does not happen within [timeout] of virtual time.
      */
-    public suspend fun awaitState(entityId: String, state: String, timeout: Duration = 1.days): EntityState =
-        withTimeoutOrNull(timeout) { hearth.states.stateFlow(entityId).first { it?.state == state } }
-            ?: throw AssertionError(
-                "$entityId did not become '$state' within $timeout; it is '${ha.state(entityId)?.state}'",
-            )
+    public suspend fun awaitState(entityId: String, state: String, timeout: Duration = 1.days): EntityState = withTimeoutOrNull(timeout) { hearth.states.stateFlow(entityId).first { it?.state == state } }
+        ?: throw AssertionError(
+            "$entityId did not become '$state' within $timeout; it is '${ha.state(entityId)?.state}'",
+        )
 
     /** The calls of one service, oldest first. */
-    public fun serviceCalls(domain: String, service: String): List<ServiceCall> =
-        ha.serviceCalls.filter { it.domain == domain && it.service == service }
+    public fun serviceCalls(domain: String, service: String): List<ServiceCall> = ha.serviceCalls.filter { it.domain == domain && it.service == service }
 
     /**
      * Asserts that the service was called, on [entityId] if given.
      *
      * @return The latest matching call, for further assertions on its data.
      */
-    public fun assertServiceCalled(domain: String, service: String, entityId: String? = null): ServiceCall =
-        matching(domain, service, entityId).lastOrNull() ?: throw AssertionError(
-            "Expected a call of ${describe(domain, service, entityId)}, but the calls were " +
-                ha.serviceCalls.map { describe(it.domain, it.service, it.entityIds.joinToString().ifEmpty { null }) },
-        )
+    public fun assertServiceCalled(domain: String, service: String, entityId: String? = null): ServiceCall = matching(domain, service, entityId).lastOrNull() ?: throw AssertionError(
+        "Expected a call of ${describe(domain, service, entityId)}, but the calls were " +
+            ha.serviceCalls.map { describe(it.domain, it.service, it.entityIds.joinToString().ifEmpty { null }) },
+    )
 
     /** Asserts that the service was not called, on [entityId] if given. */
     public fun assertServiceNotCalled(domain: String, service: String, entityId: String? = null) {
@@ -83,9 +80,7 @@ public class HearthTestScope internal constructor(
         }
     }
 
-    private fun matching(domain: String, service: String, entityId: String?): List<ServiceCall> =
-        serviceCalls(domain, service).filter { entityId == null || entityId in it.entityIds }
+    private fun matching(domain: String, service: String, entityId: String?): List<ServiceCall> = serviceCalls(domain, service).filter { entityId == null || entityId in it.entityIds }
 
-    private fun describe(domain: String, service: String, entityId: String?): String =
-        "$domain.$service" + if (entityId != null) " on $entityId" else ""
+    private fun describe(domain: String, service: String, entityId: String?): String = "$domain.$service" + if (entityId != null) " on $entityId" else ""
 }

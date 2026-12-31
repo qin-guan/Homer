@@ -46,5 +46,4 @@ class Home(
 }
 
 /** Whether this time is in [start, end), where the range may span midnight. */
-fun LocalTime.isBetween(start: LocalTime, end: LocalTime): Boolean =
-    if (start <= end) this >= start && this < end else this >= start || this < end
+fun LocalTime.isBetween(start: LocalTime, end: LocalTime): Boolean = if (start <= end) this >= start && this < end else this >= start || this < end

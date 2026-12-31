@@ -10,9 +10,11 @@ class ApplianceCycleTrackerTest {
 
     /** Feeds one reading a minute: each step holds that draw for that many minutes. */
     private fun ApplianceCycleTracker.feed(vararg steps: Pair<Int, Double?>) {
-        for ((minutes, watts) in steps) repeat(minutes) {
-            update(time, watts)
-            time = time.plusMinutes(1)
+        for ((minutes, watts) in steps) {
+            repeat(minutes) {
+                update(time, watts)
+                time = time.plusMinutes(1)
+            }
         }
     }
 

@@ -27,7 +27,12 @@ class LivingRoomTest {
     @Test
     fun `fan starts after ten seconds of presence unless it is too cold`() = runHearthTest(
         configure = { app("living-room-fan") { livingRoomFan() } },
-        given = { setState(zone(2), "off"); setState(zone(3), "off"); setState(LAUNDRY, "off"); setState(TEMPERATURE, "28") },
+        given = {
+            setState(zone(2), "off")
+            setState(zone(3), "off")
+            setState(LAUNDRY, "off")
+            setState(TEMPERATURE, "28")
+        },
     ) {
         ha.clearServiceCalls()
         ha.setState(zone(2), "on")
@@ -50,7 +55,12 @@ class LivingRoomTest {
     @Test
     fun `fan stops a minute after everyone leaves, but laundry mode leaves it alone`() = runHearthTest(
         configure = { app("living-room-fan") { livingRoomFan() } },
-        given = { setState(zone(2), "on"); setState(zone(3), "off"); setState(LAUNDRY, "off"); setState(TEMPERATURE, "28") },
+        given = {
+            setState(zone(2), "on")
+            setState(zone(3), "off")
+            setState(LAUNDRY, "off")
+            setState(TEMPERATURE, "28")
+        },
     ) {
         ha.setState(zone(2), "off")
         advanceTimeBy(59.seconds)
@@ -92,7 +102,11 @@ class LivingRoomTest {
     @Test
     fun `light stays off in daylight`() = runHearthTest(
         configure = { app("living-room-light") { livingRoomLight() } },
-        given = { setState(zone(2), "off"); setState(LAUNDRY, "off"); setState(LIGHT_LEVEL, "50") },
+        given = {
+            setState(zone(2), "off")
+            setState(LAUNDRY, "off")
+            setState(LIGHT_LEVEL, "50")
+        },
     ) {
         ha.setState(zone(2), "on")
         advanceTimeBy(10.minutes)
@@ -131,8 +145,15 @@ class LivingRoomTest {
 
     @Test
     fun `casts the dashboard once the hub has been idle, and not again within the cooldown`() = runHearthTest(
-        configure = { val home = Home(clock, noRain()); app("living-room-google-home") { livingRoomGoogleHome(home) } },
-        given = { setState(HUB, "off"); setState(zone(1), "on"); setState(zone(2), "off") },
+        configure = {
+            val home = Home(clock, noRain())
+            app("living-room-google-home") { livingRoomGoogleHome(home) }
+        },
+        given = {
+            setState(HUB, "off")
+            setState(zone(1), "on")
+            setState(zone(2), "off")
+        },
     ) {
         advanceTimeBy(4.minutes + 59.seconds)
         assertServiceNotCalled("media_player", "play_media")
@@ -148,8 +169,14 @@ class LivingRoomTest {
 
     @Test
     fun `does not cast with nobody around`() = runHearthTest(
-        configure = { val home = Home(clock, noRain()); app("living-room-google-home") { livingRoomGoogleHome(home) } },
-        given = { setState(HUB, "off"); setState(zone(1), "off") },
+        configure = {
+            val home = Home(clock, noRain())
+            app("living-room-google-home") { livingRoomGoogleHome(home) }
+        },
+        given = {
+            setState(HUB, "off")
+            setState(zone(1), "off")
+        },
     ) {
         advanceTimeBy(1.hours)
         assertServiceNotCalled("media_player", "play_media")

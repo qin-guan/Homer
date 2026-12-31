@@ -275,7 +275,8 @@ class SmartDashboardTest {
 
     @Test
     fun `knows when the heater turns off and was last on`() = dashboardTest(
-        given = { givenHeater() }, withWaterHeater = true,
+        given = { givenHeater() },
+        withWaterHeater = true,
     ) { dashboard ->
         dashboard.watch()
         assertTrue(dashboard.actions.run(DashboardAction.HeatWater(10)))
@@ -351,7 +352,8 @@ class DashboardActionsTest {
         assertTrue(dashboard.actions.run(DashboardAction.SetLaundryMode(true)))
         assertEquals(listOf(MEDIA), serviceCalls("media_player", "media_play_pause").flatMap { it.entityIds })
         assertEquals(
-            listOf("input_boolean.liang_yi_mo_shi"), serviceCalls("input_boolean", "turn_on").flatMap { it.entityIds },
+            listOf("input_boolean.liang_yi_mo_shi"),
+            serviceCalls("input_boolean", "turn_on").flatMap { it.entityIds },
         )
     }
 
@@ -374,7 +376,8 @@ class DashboardActionsTest {
 
     @Test
     fun `refuses to heat too long or without budget`() = dashboardTest(
-        given = { givenHeater(minutesLeft = 0.0) }, withWaterHeater = true,
+        given = { givenHeater(minutesLeft = 0.0) },
+        withWaterHeater = true,
     ) { dashboard ->
         assertFalse(dashboard.actions.run(DashboardAction.HeatWater(0)))
         assertFalse(dashboard.actions.run(DashboardAction.HeatWater(26)))
@@ -384,7 +387,8 @@ class DashboardActionsTest {
 
     @Test
     fun `stops a run, scheduled or not`() = dashboardTest(
-        given = { givenHeater() }, withWaterHeater = true,
+        given = { givenHeater() },
+        withWaterHeater = true,
     ) { dashboard ->
         val controller = assertNotNull(dashboard.home.waterHeater.controller)
 
@@ -415,8 +419,11 @@ class DashboardActionsTest {
     @Test
     fun `an action reads back as it was written, and anything else is refused`() {
         val actions = listOf(
-            DashboardAction.Toggle("a"), DashboardAction.TurnOff(listOf("a", "b")), DashboardAction.StopBlinds,
-            DashboardAction.MoveBlinds(listOf(0), 1.5), DashboardAction.HeatWater(5),
+            DashboardAction.Toggle("a"),
+            DashboardAction.TurnOff(listOf("a", "b")),
+            DashboardAction.StopBlinds,
+            DashboardAction.MoveBlinds(listOf(0), 1.5),
+            DashboardAction.HeatWater(5),
         )
         for (action in actions) assertEquals(action, DashboardAction.decode(action.encode()))
         for (json in listOf("", "{}", """{"type":"call-service"}""", """{"type":"toggle"}""", """{"type":"heat-water","minutes":"x"}""")) {

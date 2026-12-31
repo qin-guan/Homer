@@ -186,9 +186,13 @@ public class FakeHomeAssistant(private val clock: Clock = Clock.System) : HaTran
         if (!connected.value) throw HaConnectionException("Not connected")
         return when (type) {
             "ping" -> JsonNull
+
             "get_states" -> JsonArray(states.values.map { json.encodeToJsonElement(it) })
+
             "get_config" -> config
+
             "call_service" -> callService(payload)
+
             "fire_event" -> {
                 val eventType = payload.required("event_type")
                 val data = payload["event_data"] as? JsonObject ?: JsonObject(emptyMap())
@@ -198,13 +202,17 @@ public class FakeHomeAssistant(private val clock: Clock = Clock.System) : HaTran
             }
 
             "render_template" -> render(payload)
+
             "input_boolean/create" -> createToggle(payload)
+
             "input_boolean/list" -> buildJsonArray {
                 states.keys.filter { it.startsWith(TOGGLE_PREFIX) }.sorted().forEach { entityId ->
-                    add(buildJsonObject {
-                        put("id", entityId.removePrefix(TOGGLE_PREFIX))
-                        put("name", entityId.removePrefix(TOGGLE_PREFIX))
-                    })
+                    add(
+                        buildJsonObject {
+                            put("id", entityId.removePrefix(TOGGLE_PREFIX))
+                            put("name", entityId.removePrefix(TOGGLE_PREFIX))
+                        },
+                    )
                 }
             }
 
@@ -214,6 +222,7 @@ public class FakeHomeAssistant(private val clock: Clock = Clock.System) : HaTran
             }
 
             "unsubscribe_events" -> JsonNull
+
             else -> registry(type) ?: throw unknownCommand(type)
         }
     }
@@ -291,8 +300,7 @@ public class FakeHomeAssistant(private val clock: Clock = Clock.System) : HaTran
         }
     }
 
-    private fun render(payload: JsonObject): JsonElement =
-        templateRenderer(payload.required("template"), payload["variables"] as? JsonObject)
+    private fun render(payload: JsonObject): JsonElement = templateRenderer(payload.required("template"), payload["variables"] as? JsonObject)
 
     private fun registry(type: String): JsonArray? {
         val name = REGISTRY_LIST.matchEntire(type)?.groupValues?.get(1) ?: return null
@@ -300,11 +308,14 @@ public class FakeHomeAssistant(private val clock: Clock = Clock.System) : HaTran
     }
 
     private fun publishStateChanged(entityId: String, old: EntityState?, new: EntityState?) {
-        fireEvent("state_changed", buildJsonObject {
-            put("entity_id", entityId)
-            put("old_state", old?.let { json.encodeToJsonElement(it) } ?: JsonNull)
-            put("new_state", new?.let { json.encodeToJsonElement(it) } ?: JsonNull)
-        })
+        fireEvent(
+            "state_changed",
+            buildJsonObject {
+                put("entity_id", entityId)
+                put("old_state", old?.let { json.encodeToJsonElement(it) } ?: JsonNull)
+                put("new_state", new?.let { json.encodeToJsonElement(it) } ?: JsonNull)
+            },
+        )
     }
 
     private fun deliver(event: JsonObject, to: (Subscription) -> Boolean) {
@@ -322,8 +333,7 @@ public class FakeHomeAssistant(private val clock: Clock = Clock.System) : HaTran
 
     private fun JsonObject.string(key: String): String? = (get(key) as? JsonPrimitive)?.contentOrNull
 
-    private fun JsonObject.required(key: String): String =
-        string(key) ?: throw HaCommandException("invalid_format", "Missing '$key'")
+    private fun JsonObject.required(key: String): String = string(key) ?: throw HaCommandException("invalid_format", "Missing '$key'")
 
     private companion object {
         const val TOGGLE_PREFIX = "input_boolean."

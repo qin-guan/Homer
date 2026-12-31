@@ -13,11 +13,9 @@ import kotlin.time.Duration.Companion.seconds
 
 private const val NOTIFY = "mobile_app_qins_iphone_18_pro_max"
 
-private fun HearthTestScope.messages() =
-    serviceCalls("notify", NOTIFY).map { it.data.getValue("message").jsonPrimitive.content }
+private fun HearthTestScope.messages() = serviceCalls("notify", NOTIFY).map { it.data.getValue("message").jsonPrimitive.content }
 
-private fun entity(id: String, device: String?) =
-    """{"entity_id":"$id","id":"r-$id","device_id":${device?.let { "\"$it\"" }}}"""
+private fun entity(id: String, device: String?) = """{"entity_id":"$id","id":"r-$id","device_id":${device?.let { "\"$it\"" }}}"""
 
 class NotifyTest {
     @Test
@@ -40,8 +38,10 @@ class NotifyTest {
             ) as JsonArray
             registries["entity"] = Json.parseToJsonElement(
                 listOf(
-                    entity("sensor.hub_temp", "hub"), entity("switch.hub_relay", "hub"),
-                    entity("sensor.brother_dcp_ink", "printer"), entity("sensor.loose", null),
+                    entity("sensor.hub_temp", "hub"),
+                    entity("switch.hub_relay", "hub"),
+                    entity("sensor.brother_dcp_ink", "printer"),
+                    entity("sensor.loose", null),
                 ).joinToString(prefix = "[", postfix = "]"),
             ) as JsonArray
             setState("sensor.hub_temp", "21")

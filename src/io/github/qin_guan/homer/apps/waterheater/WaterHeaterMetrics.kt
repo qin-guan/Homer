@@ -39,8 +39,7 @@ suspend fun HearthApp.waterHeaterMetrics(home: Home) {
     }
 }
 
-private fun HearthApp.gauge(name: String, unit: String, description: String, reading: () -> Double) =
-    closeOnStop(
-        Metrics.meter.gaugeBuilder(name).setUnit(unit).setDescription(description)
-            .buildWithCallback { it.record(reading()) },
-    )
+private fun HearthApp.gauge(name: String, unit: String, description: String, reading: () -> Double) = closeOnStop(
+    Metrics.meter.gaugeBuilder(name).setUnit(unit).setDescription(description)
+        .buildWithCallback { it.record(reading()) },
+)

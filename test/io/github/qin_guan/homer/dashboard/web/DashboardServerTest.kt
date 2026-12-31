@@ -42,16 +42,21 @@ class DashboardServerTest {
 
     private fun serverTest(block: suspend ApplicationTestBuilder.() -> Unit) = testApplication {
         application {
-            dashboard(SECRET, DashboardSource.live(Clock.System, state) { performed += it; outcome() })
+            dashboard(
+                SECRET,
+                DashboardSource.live(Clock.System, state) {
+                    performed += it
+                    outcome()
+                },
+            )
         }
         block()
     }
 
-    private suspend fun ApplicationTestBuilder.act(body: String, secret: String? = SECRET): HttpResponse =
-        client.post("/actions") {
-            secret?.let { header("X-Homer-Secret", it) }
-            setBody(body)
-        }
+    private suspend fun ApplicationTestBuilder.act(body: String, secret: String? = SECRET): HttpResponse = client.post("/actions") {
+        secret?.let { header("X-Homer-Secret", it) }
+        setBody(body)
+    }
 
     @Test
     fun `nothing works without the secret`() = serverTest {
@@ -150,8 +155,7 @@ class DashboardServerTest {
 }
 
 class RenderTest {
-    private fun render(home: HomeSnapshot) =
-        renderHome(DashboardView(home, SmartStack.build(home, emptySet())), RenderContext(home.now, clockRuns = true, liteGlass = false))
+    private fun render(home: HomeSnapshot) = renderHome(DashboardView(home, SmartStack.build(home, emptySet())), RenderContext(home.now, clockRuns = true, liteGlass = false))
 
     @Test
     fun `renders every scenario with unique ids and readable actions`() {

@@ -50,7 +50,7 @@ public fun runHearthTest(
     timeZone: ZoneId? = null,
     timeout: Duration = 60.seconds,
     block: suspend HearthTestScope.() -> Unit,
-): Unit {
+) {
     runTest(timeout = timeout) {
         val clock = virtualClock(start)
         val ha = FakeHomeAssistant(clock).apply(given)

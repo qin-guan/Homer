@@ -4,14 +4,14 @@ import io.github.qin_guan.hearth.test.HearthTestScope
 import io.github.qin_guan.hearth.test.runHearthTest
 import io.github.qin_guan.homer.Home
 import io.github.qin_guan.homer.noRain
-import kotlin.test.Test
-import kotlin.time.Duration.Companion.minutes
-import kotlin.time.Duration.Companion.seconds
-import kotlin.time.Instant
-import kotlin.test.assertEquals
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 
 private const val PRESENCE = "input_boolean.bedroom_4_presence"
 private const val LIGHT = "input_boolean.bedroom_4_light"
@@ -62,23 +62,22 @@ class Bedroom4Test {
     }
 
     @Test
-    fun `an empty room switches off after three minutes, the ceiling light last`() =
-        lights("2026-01-01T12:00:00Z", "0") {
-            ha.setState(PRESENCE, "on")
-            advanceTimeBy(2.seconds)
-            ha.clearServiceCalls()
-            ha.setState(PRESENCE, "off")
-            advanceTimeBy(3.minutes - 1.seconds)
-            // Leaving does not switch anything on again.
-            assertEquals(emptyList(), ha.serviceCalls)
-            assertServiceNotCalled("input_boolean", "turn_off")
-            advanceTimeBy(1.seconds)
-            assertServiceCalled("input_boolean", "turn_off", LIGHT)
-            assertServiceCalled("input_boolean", "turn_off", FAN)
-            assertServiceNotCalled("switch", "turn_off", SWITCH)
-            advanceTimeBy(3.seconds)
-            assertServiceCalled("switch", "turn_off", SWITCH)
-        }
+    fun `an empty room switches off after three minutes, the ceiling light last`() = lights("2026-01-01T12:00:00Z", "0") {
+        ha.setState(PRESENCE, "on")
+        advanceTimeBy(2.seconds)
+        ha.clearServiceCalls()
+        ha.setState(PRESENCE, "off")
+        advanceTimeBy(3.minutes - 1.seconds)
+        // Leaving does not switch anything on again.
+        assertEquals(emptyList(), ha.serviceCalls)
+        assertServiceNotCalled("input_boolean", "turn_off")
+        advanceTimeBy(1.seconds)
+        assertServiceCalled("input_boolean", "turn_off", LIGHT)
+        assertServiceCalled("input_boolean", "turn_off", FAN)
+        assertServiceNotCalled("switch", "turn_off", SWITCH)
+        advanceTimeBy(3.seconds)
+        assertServiceCalled("switch", "turn_off", SWITCH)
+    }
 
     private fun airconTest(presence: String, block: suspend HearthTestScope.() -> Unit) = runHearthTest(
         configure = { app("bedroom4-aircon-fan-speed") { bedroom4AirconFanSpeed() } },
@@ -89,8 +88,7 @@ class Bedroom4Test {
         block = block,
     )
 
-    private fun HearthTestScope.fanSpeeds() =
-        serviceCalls("input_number", "set_value").map { it.data["value"] }
+    private fun HearthTestScope.fanSpeeds() = serviceCalls("input_number", "set_value").map { it.data["value"] }
 
     @Test
     fun `starting the aircon boosts the fan for five minutes`() = airconTest("on") {
