@@ -9,6 +9,8 @@ settings:
     mainClass: io.github.qin_guan.homer.ApplicationKt
 
 dependencies:
+  - io.github.openfeign:feign-core:13.6
+  - io.github.openfeign:feign-java11:13.6
   - $ktor.server.core
   - $ktor.server.netty
   - $ktor.server.htmlBuilder
