@@ -2,7 +2,11 @@ package io.github.qin_guan.homer
 
 import io.github.qin_guan.hearth.app.HearthApp
 import io.github.qin_guan.homer.codegen.NumericSensorEntity
-import io.opentelemetry.api.GlobalOpenTelemetry
+import io.opentelemetry.api.OpenTelemetry
+import io.opentelemetry.instrumentation.runtimetelemetry.RuntimeTelemetry
+import io.opentelemetry.sdk.trace.data.DelegatingSpanData
+import io.opentelemetry.sdk.trace.data.SpanData
+import io.opentelemetry.sdk.trace.export.SpanExporter
 import io.opentelemetry.api.common.AttributeKey.stringKey
 import io.opentelemetry.api.common.Attributes
 import io.opentelemetry.api.metrics.DoubleHistogram
@@ -18,7 +22,10 @@ import kotlin.time.DurationUnit
  * Observable instruments belong to the app that creates them: close them with [HearthApp.closeOnStop].
  */
 object Metrics {
-    val meter: Meter by lazy { GlobalOpenTelemetry.getMeter("Homer") }
+    internal var telemetry: OpenTelemetry? = null
+        private set
+
+    val meter: Meter by lazy { (telemetry ?: OpenTelemetry.noop()).getMeter("Homer") }
 
     private val automationEvents: LongCounter by lazy {
         meter.counterBuilder("homer.automation.events").setUnit("{event}")
@@ -38,8 +45,34 @@ object Metrics {
 
     /** Must run before any instrument is used. */
     fun start() {
-        if (System.getenv("OTEL_EXPORTER_OTLP_ENDPOINT").isNullOrBlank()) return
-        AutoConfiguredOpenTelemetrySdk.builder().setResultAsGlobal().build()
+        val sdk = AutoConfiguredOpenTelemetrySdk.builder()
+            .addPropertiesSupplier { mapOf("otel.service.name" to "Homer", "otel.logs.exporter" to "none") }
+            .addPropertiesCustomizer { config ->
+                buildMap {
+                    // HTTP exemplars retain raw query parameters even after span sanitization.
+                    put("otel.metrics.exemplar.filter", "always_off")
+                    val endpoint = config.getString("otel.exporter.otlp.endpoint")
+                    if (endpoint?.trimEnd('/') in setOf("https://otlp.nr-data.net", "https://otlp.eu01.nr-data.net")) {
+                        fun default(key: String, value: String) {
+                            if (config.getString(key) == null) put(key, value)
+                        }
+                        default("otel.exporter.otlp.protocol", "http/protobuf")
+                        default("otel.exporter.otlp.compression", "gzip")
+                        default("otel.exporter.otlp.metrics.temporality.preference", "delta")
+                        default("otel.exporter.otlp.metrics.default.histogram.aggregation", "base2_exponential_bucket_histogram")
+                        default("otel.attribute.value.length.limit", "4095")
+                    }
+                    for (signal in listOf("traces", "metrics")) {
+                        if (endpoint.isNullOrBlank() && config.getString("otel.exporter.otlp.$signal.endpoint").isNullOrBlank()) {
+                            put("otel.$signal.exporter", "none")
+                        }
+                    }
+                }
+            }
+            .addSpanExporterCustomizer { exporter, _ -> DashboardExporter(exporter) }
+            .build().openTelemetrySdk
+        telemetry = sdk
+        RuntimeTelemetry.create(sdk)
     }
 
     /** Counts an event that [automation] evaluated. */
@@ -70,3 +103,20 @@ fun ObservableDoubleMeasurement.recordFor(entityId: String, value: Double?) {
 /** The reading in watts, whether the sensor reports W or kW. */
 val NumericSensorEntity.watts: Double?
     get() = value?.let { if (unitOfMeasurement == "kW") it * 1000 else it }
+
+// The dashboard is authenticated by a query parameter. Never export it, including in exception messages.
+private class DashboardExporter(private val delegate: SpanExporter) : SpanExporter by delegate {
+    override fun export(spans: Collection<SpanData>) = delegate.export(spans.map { span ->
+        object : DelegatingSpanData(span) {
+            override fun getAttributes() = span.attributes.toBuilder()
+                .remove(stringKey("url.query"))
+                .remove(stringKey("url.full"))
+                .remove(stringKey("http.target"))
+                .remove(stringKey("http.url"))
+                .build()
+
+            override fun getEvents() = span.events.filterNot { it.name == "exception" }
+            override fun getStatus() = io.opentelemetry.sdk.trace.data.StatusData.create(span.status.statusCode, "")
+        }
+    })
+}

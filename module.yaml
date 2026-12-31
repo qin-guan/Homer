@@ -15,9 +15,12 @@ dependencies:
   - $ktor.server.sse
   - ch.qos.logback:logback-classic:1.5.38
   - io.github.qin-guan:hearth-core:0.1.0
-  - io.opentelemetry:opentelemetry-api:1.54.0
-  - io.opentelemetry:opentelemetry-sdk-extension-autoconfigure:1.54.0
-  - io.opentelemetry:opentelemetry-exporter-otlp:1.54.0: runtime-only
+  - io.opentelemetry:opentelemetry-api:1.68.0
+  - io.opentelemetry:opentelemetry-sdk:1.68.0
+  - io.opentelemetry.instrumentation:opentelemetry-ktor-3.0:2.34.0-alpha
+  - io.opentelemetry.instrumentation:opentelemetry-runtime-telemetry:2.34.0-alpha
+  - io.opentelemetry:opentelemetry-sdk-extension-autoconfigure:1.68.0
+  - io.opentelemetry:opentelemetry-exporter-otlp:1.68.0: runtime-only
 
 test-dependencies:
   - $ktor.server.testHost
